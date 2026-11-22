@@ -28,8 +28,12 @@
 
 void setup()
 {
-}
+    BoardInit();
 
+    MusiqueInit();
+}
 void loop()
 {
+    ActualiserMusique();
+    LireCommandeESP32();
 }
