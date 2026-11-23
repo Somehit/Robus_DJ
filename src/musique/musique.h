@@ -40,7 +40,7 @@ constexpr int CMD_MODE_AUTO          = 5000;
 constexpr int CMD_VOLUME_PLUS        = 6000;
 constexpr int CMD_VOLUME_MOINS       = 7000;
 
-constexpr uint8_t NB_MUSIQUES = 5;
+constexpr uint8_t NB_MUSIQUES = 32;
 constexpr uint8_t AUCUNE_MUSIQUE = 255;
 
 // Volume en pourcentage
