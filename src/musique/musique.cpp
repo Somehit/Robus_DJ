@@ -24,48 +24,58 @@ DFRobotDFPlayerMini mp3;
 
 // Titres dans le même ordre que les fichiers sur la carte SD (tâche B6).
 // Il doit y avoir exactement NB_MUSIQUES titres, de 20 caractères maximum.
-const char *const TITRES_MUSIQUES[NB_MUSIQUES] = 
+struct Piste
 {
-    "Ca m'enerve",
-    "The Bad Touch",
-    "Lush Life",
-    "Turn Down For What",
-    "I Was Made For Lovin",
-    "Melanine",
-    "Womanizer",
-    "Get Lucky",
-    "California Gurls",
-    "Light Years",
-    "Into The Groove",
-    "Easy Lover",
-    "Mentir",
-    "Under The Bridge",
-    "Shut Up And Drive",
-    "Whenever Wherever",
-    "I Gotta Feeling",
-    "No Batidao",
-    "One More Time",
-    "Passo Bem Solto",
-    "Free Bird",
-    "I Will Survive",
-    "Immortals",
-    "Wonderful Time",
-    "Lets Do It Again",
-    "Alors On Danse",
-    "Crazy In Love",
-    "Watermelon Sugar",
-    "Deux Freres",
-    "Zipette",
-    "Champs Elysees",
-    "Cette Annee La"
+    const char* titre;
+    uint8_t numeroDfPlayer;
 };
+
+
+
+const Piste PLAYLIST[] =
+{
+    {"Ca m'enerve", 1},
+    {"Turn Down For What", 2},
+    {"I Was Made For Lovin", 3},  
+    {"Melanine", 4},                
+    {"Get Lucky", 5},               
+    {"California Gurls", 6},            
+    {"Light Years", 7},
+    {"Into The Groove", 8},        
+    {"Mentir", 9},                 
+    {"Under The Bridge", 10},       
+    {"Shut Up And Drive", 11},      
+    {"Whenever Wherever", 12},
+    {"No Batidao", 13},
+    {"One More Time", 14},
+    {"Passo Bem Solto", 15},
+    {"Free Bird", 16},
+    {"Immortals", 17},
+    {"Wonderful Time", 18},
+    {"Lets Do It Again", 19},       
+    {"Alors On Danse", 20},         
+    {"Deux Freres", 21},            
+    {"Zipette", 22},                
+    {"Champs Elysees", 23},         
+    {"Cette Annee La", 24},
+    {"The Bad Touch", 25},              
+    {"Lush Life", 26},                 
+    {"Womanizer", 27},                
+    {"Easy Lover", 28},             
+    {"I Gotta Feeling", 29},        
+    {"I Will Survive", 30},         
+    {"Crazy In Love", 31},          
+    {"Watermelon Sugar", 32}       
+};
+
+
 
 
 // -----------------------------------------------------------------------------
 // Variables globales
 // -----------------------------------------------------------------------------
 uint8_t musiqueActuelle = AUCUNE_MUSIQUE;
-uint8_t volumeActuel = VOLUME_DEFAUT;
+uint8_t volumeActuel = VOLUME_MAX;
 bool musiqueEnCours = false;
 
 
@@ -90,19 +100,43 @@ GND ----------> GND
 // Initialisation du lecteur MP3
 // -----------------------------------------------------------------------------
 
+
+
 void MusiqueInit()
 {
-    Serial1.begin(9600);  // MP3 YX5300 communique à 9600 bauds
+    Serial.begin(115200);
 
-    Serial2.begin(115200); // ESP32 communique à 115200 bauds
+    Serial1.begin(9600);
 
-    if (!mp3.begin(Serial1))
+    delay(3000);
+
+    if(!mp3.begin(Serial1))
     {
-    Serial.println("Erreur DFPlayer/YX5300");
-    return;
+        Serial.println("DFPlayer non detecte");
+
+        while(true)
+        {
+        }
     }
 
-    ModifierVolume(volumeActuel);
+    Serial.println("DFPlayer detecte");
+
+    mp3.volume(30);
+
+    delay(1000);
+
+    mp3.play(29);
+
+    /*for(int i = 1; i <= 32; i++)
+    {
+        Serial.print("Lecture piste ");
+        Serial.println(i);
+
+        mp3.play(i);
+
+        delay(10000);
+    }*/
+    
 }
 
 
@@ -259,10 +293,11 @@ void JouerMusique()
         return;
     }
 
-    mp3.play(musiqueActuelle + 1);
+    mp3.play(PLAYLIST[musiqueActuelle].numeroDfPlayer);
 
     musiqueEnCours = true;
 }
+
 // -----------------------------------------------------------------------------
 // Fonction : Arrêt de la musique
 // -----------------------------------------------------------------------------
@@ -327,26 +362,16 @@ void MusiquePrecedente()
 }
 
 // -----------------------------------------------------------------------------
-// Fonction : Modifier le volume
+// Fonction : Fixe le volume du YX5300 au maximum.
+// Le volume réel sera contrôlé par les haut-parleurs/amplificateur.
 // -----------------------------------------------------------------------------
 
-void ModifierVolume(uint8_t nouveauVolume)
+void ModifierVolume(uint8_t /*nouveauVolume*/)
 {
-    if(nouveauVolume > VOLUME_MAX)
-    {
-        nouveauVolume = VOLUME_MAX;
-    }
+    volumeActuel = VOLUME_MAX;
 
-    if(nouveauVolume < VOLUME_MIN)
-    {
-    nouveauVolume = VOLUME_MIN;
-    }
-
-    volumeActuel = nouveauVolume;
-
-    mp3.volume(volumeActuel);
+    mp3.volume(VOLUME_MAX);
 }
-
 
 // -----------------------------------------------------------------------------
 // Fonction : Retourne le titre courant affiché à l'écran LCD
@@ -359,7 +384,7 @@ const char* ObtenirTitreMusique()
         return "Aucune musique";
     }
 
-    return TITRES_MUSIQUES[musiqueActuelle];
+    return PLAYLIST[musiqueActuelle].titre;
 }
 
 // -----------------------------------------------------------------------------
@@ -374,5 +399,26 @@ uint8_t ObtenirNumeroPiste()
     return musiqueActuelle + 1;
 }
 
+/*
+void ControleMusique(int NumPiste){ 
 
+    static bool ons = false;
+    uint8_t type = mp3.readType(); //a voir si ca fonctionne
+
+    if (ons == false)
+    {
+        mp3.play(NumPiste);
+        ons = true;
+    }
+
+
+    if (type == DFPlayerPlayFinished)
+    {
+        ArreterMusique();
+        NumPiste++;
+        ons = false;
+
+    }
+
+}*/
 

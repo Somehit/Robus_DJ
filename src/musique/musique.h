@@ -40,14 +40,12 @@ constexpr int CMD_MODE_AUTO          = 5000;
 constexpr int CMD_VOLUME_PLUS        = 6000;
 constexpr int CMD_VOLUME_MOINS       = 7000;
 
-constexpr uint8_t NB_MUSIQUES = 32;
+constexpr uint8_t NB_MUSIQUES = 24;
 constexpr uint8_t AUCUNE_MUSIQUE = 255;
 
 // Volume en pourcentage
-const uint8_t VOLUME_MIN = 0;
-const uint8_t VOLUME_MAX = 30;
-const uint8_t VOLUME_DEFAUT = 20;
-const uint8_t PAS_VOLUME = 10;
+constexpr uint8_t VOLUME_MAX = 30;
+constexpr uint8_t VOLUME_DEFAUT = VOLUME_MAX;
 
 extern const char *const TITRES_MUSIQUES[NB_MUSIQUES]; // 20 caractères max
 
@@ -81,5 +79,8 @@ void ActualiserMusique();
 
 // Communication ESP32
 void LireCommandeESP32();
+
+
+void ControleMusique(int NumPiste);
 
 #endif
