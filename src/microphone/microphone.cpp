@@ -14,25 +14,73 @@
  * ============================================================================
  */
 
-#include <microphone/microphone.h>
+#include <Arduino.h>
+#include "microphone/microphone.h"
 
-// --- Variables globales (déclarées « extern » dans le .h) ---
+// Variables globales
 bool microActif = true;
 unsigned long dernierClap = 0;
 
-// TODO : écrire ici les fonctions déclarées dans microphone.h
 
-
-const int microphone = A3
-
-void setup() {
-    Serial.begin(9600);
+// Initialise le microphone
+void ActiverMicro() {
+pinMode(BROCHE_MICRO, INPUT);
 }
 
-void loop (){
-    int valeur = analogRead(microphone)
 
-    Serial.println(valeur);
+// Mesure le niveau sonore
+int lireNiveauSonore() {
 
-    delay(10);
+if (!microActif) {
+return 0;
+}
+
+int minimum = 1023;
+int maximum = 0;
+
+unsigned long debut = millis();
+
+while (millis() - debut < FENETRE_MESURE_MS) {
+
+int valeur = analogRead(BROCHE_MICRO);
+
+if (valeur < minimum) {
+minimum = valeur;
+}
+
+if (valeur > maximum) {
+maximum = valeur;
+}
+}
+
+return maximum - minimum;
+}
+
+
+// Détecte un claquement de mains
+bool ClapDetecte() {
+
+if (!microActif) {
+return false;
+}
+
+int niveau = lireNiveauSonore();
+
+if (niveau >= SEUIL_CLAP) {
+
+if (dernierClap == 0 ||
+millis() - dernierClap >= DELAI_ENTRE_CLAPS_MS) {
+
+dernierClap = millis();
+return true;
+}
+}
+
+return false;
+}
+
+
+// Active ou désactive le microphone
+void ActiverMicro(bool actif) {
+microActif = actif;
 }

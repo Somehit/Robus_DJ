@@ -28,8 +28,16 @@
 
 void setup()
 {
+    Serial.begin(9600);
+    ActiverMicro(true);
 }
+
 
 void loop()
 {
+   if (ClapDetecte()) {
+      
+      Serial.println("Clap détecté !");
+   }
 }
+

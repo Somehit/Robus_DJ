@@ -19,10 +19,10 @@
 
 #include <config.h>
 
-const int BROCHE_MICRO = A4; // à confirmer
+const int BROCHE_MICRO = A3; // à confirmer
 
 // Détection du clap (à calibrer)
-const int SEUIL_CLAP = 300; // niveau sonore, 0 à 1023
+const int SEUIL_CLAP = 568; // niveau sonore, 0 à 1023
 const unsigned long FENETRE_MESURE_MS = 50;
 const unsigned long DELAI_ENTRE_CLAPS_MS = 500;
 
@@ -36,7 +36,7 @@ void MicroInit();
  * @brief Mesure le niveau sonore ambiant.
  * @return Niveau sonore, de 0 (silence) à 1023.
  */
-int LireNiveauSonore();
+int lireNiveauSonore();
 
 /**
  * @brief Détecte si quelqu'un vient de taper des mains (F2).
