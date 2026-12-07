@@ -23,6 +23,7 @@
 
 #include <config.h>
 #include <protocole/protocole.h>
+#include <musique/musique.h>
 
 // Arrêt des moteurs si aucun TYPE_MOUVEMENT n'arrive pendant ce délai
 const unsigned long DELAI_SECURITE_MOUVEMENT_MS = 300;

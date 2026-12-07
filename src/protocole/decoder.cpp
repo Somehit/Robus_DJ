@@ -55,7 +55,8 @@ void TraiterMessage(const Message &message)
 {
     switch (message.type)
     {
-    case TYPE_VOLUME:
+        case TYPE_VOLUME:
+        ModifierVolume(message.contenu[0]);
         // TODO
         // changermusique(message.content)
         break;

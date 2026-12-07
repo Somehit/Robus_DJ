@@ -39,6 +39,11 @@ const uint8_t ANGLE_TENIR_TELECOMMANDE = 45; // à ajuster
 const unsigned long DELAI_PAR_DEGRE_MS = 5;
 const uint8_t NB_MOUVEMENTS_BRAS = 3;
 
+// Les servos du côté droit sont montés en miroir de ceux de gauche : pour le
+// même geste, ils doivent tourner dans l'autre sens (angle -> 180 - angle).
+// Mettre à false si les deux côtés tournent dans le même sens.
+const bool COTE_DROIT_INVERSE = true;
+
 /** @brief Servos des bras. La valeur est le canal sur la carte PCA9685. */
 enum ServoBras : uint8_t
 {
@@ -71,6 +76,18 @@ void BougerServoDoucement(ServoBras servo, uint8_t angle);
 
 /** @brief Replace tous les servos à ANGLE_REPOS. */
 void BrasAuRepos();
+
+/**
+ * @brief Amène les 4 servos à une position en même temps, doucement (bloquante).
+ *        Les angles du côté droit sont donnés comme pour le côté gauche :
+ *        l'effet miroir (COTE_DROIT_INVERSE) est appliqué automatiquement.
+ * @param epauleGauche Angle de l'épaule gauche (0 à 180).
+ * @param coudeGauche  Angle du coude gauche (0 à 180).
+ * @param epauleDroite Angle de l'épaule droite (0 à 180).
+ * @param coudeDroit   Angle du coude droit (0 à 180).
+ */
+void PositionBras(uint8_t epauleGauche, uint8_t coudeGauche,
+                  uint8_t epauleDroite, uint8_t coudeDroit);
 
 /** @brief Mouvement de bras 1 (A4). */
 void MouvementBras1();
