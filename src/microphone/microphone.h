@@ -17,37 +17,11 @@
 #ifndef MICROPHONE_H
 #define MICROPHONE_H
 
-#include <config.h>
+#include <Arduino.h>
 
-const int BROCHE_MICRO = A3; // à confirmer
-
-// Détection du clap (à calibrer)
-const int SEUIL_CLAP = 568; // niveau sonore, 0 à 1023
-const unsigned long FENETRE_MESURE_MS = 50;
-const unsigned long DELAI_ENTRE_CLAPS_MS = 500;
-
-extern bool microActif;
-extern unsigned long dernierClap; // en millisecondes
-
-/** @brief Configure la broche du microphone et active l'écoute. */
 void MicroInit();
-
-/**
- * @brief Mesure le niveau sonore ambiant.
- * @return Niveau sonore, de 0 (silence) à 1023.
- */
-int lireNiveauSonore();
-
-/**
- * @brief Détecte si quelqu'un vient de taper des mains (F2).
- * @return true si un clap vient d'être détecté.
- */
+void ActiverMicro(bool etat);
 bool ClapDetecte();
-
-/**
- * @brief Active ou désactive l'écoute du microphone.
- * @param actif true pour écouter, false pour ignorer les sons.
- */
-void ActiverMicro(bool actif);
+int lireNiveauSonore();
 
 #endif

@@ -15,72 +15,63 @@
  */
 
 #include <Arduino.h>
-#include "microphone/microphone.h"
+#include <microphone/microphone.h>
 
-// Variables globales
+#define PIN_MICRO A3
+#define SEUIL_CLAP 568
+#define TEMPS_ENTRE_CLAPS 500
+
 bool microActif = true;
+
 unsigned long dernierClap = 0;
 
+bool clapDejaDetecte = false;
 
-// Initialise le microphone
-void ActiverMicro() {
-pinMode(BROCHE_MICRO, INPUT);
+void MicroInit()
+{
+    pinMode(PIN_MICRO, INPUT);
+
+    microActif = true;
+
+    Serial.println("Microphone initialise");
 }
 
-
-// Mesure le niveau sonore
-int lireNiveauSonore() {
-
-if (!microActif) {
-return 0;
+void ActiverMicro(bool etat)
+{
+    microActif = etat;
 }
 
-int minimum = 1023;
-int maximum = 0;
-
-unsigned long debut = millis();
-
-while (millis() - debut < FENETRE_MESURE_MS) {
-
-int valeur = analogRead(BROCHE_MICRO);
-
-if (valeur < minimum) {
-minimum = valeur;
+int lireNiveauSonore()
+{
+    return analogRead(PIN_MICRO);
 }
 
-if (valeur > maximum) {
-maximum = valeur;
-}
-}
+bool ClapDetecte()
+{
+    if (!microActif)
+        return false;
 
-return maximum - minimum;
-}
+    int niveau = lireNiveauSonore();
 
+    unsigned long maintenant = millis();
 
-// Détecte un claquement de mains
-bool ClapDetecte() {
+    // Rearmement après le claquement
+    if (niveau < SEUIL_CLAP - 30)
+    {
+        clapDejaDetecte = false;
+    }
 
-if (!microActif) {
-return false;
-}
+    // Détection du claquement
+    if (niveau > SEUIL_CLAP &&
+        !clapDejaDetecte &&
+        maintenant - dernierClap >= TEMPS_ENTRE_CLAPS)
+    {
+        clapDejaDetecte = true;
 
-int niveau = lireNiveauSonore();
+        dernierClap = maintenant;
 
-if (niveau >= SEUIL_CLAP) {
+        return true;
+    }
 
-if (dernierClap == 0 ||
-millis() - dernierClap >= DELAI_ENTRE_CLAPS_MS) {
-
-dernierClap = millis();
-return true;
-}
-}
-
-return false;
-}
-
-
-// Active ou désactive le microphone
-void ActiverMicro(bool actif) {
-microActif = actif;
+    return false;
 }

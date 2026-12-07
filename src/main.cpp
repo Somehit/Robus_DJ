@@ -15,29 +15,57 @@
  *  @date    2026-11-13
  * ============================================================================
  */
+#include <Arduino.h>
 
-#include <config.h>
-#include <bras-robotique/bras-robotique.h>
-#include <ecran-lcd/ecran-lcd.h>
-#include <lumiere-disco/lumiere-disco.h>
 #include <microphone/microphone.h>
-#include <mouvement/mouvement.h>
 #include <musique/musique.h>
-#include <securite/securite.h>
-#include <telecommande/telecommande.h>
+
+// =================================================
+// INITIALISATION
+// =================================================
 
 void setup()
 {
     Serial.begin(9600);
+
+    delay(500);
+
+    Serial.println("==========================");
+    Serial.println("        ROBUS DJ");
+    Serial.println("==========================");
+
+    randomSeed(analogRead(A15));
+
+    MicroInit();
+
     ActiverMicro(true);
+
+    MusiqueInit();
+
+    Serial.println("==========================");
+    Serial.println("Robot pret !");
+    Serial.println("En attente d'un claquement...");
 }
 
+// =================================================
+// BOUCLE PRINCIPALE
+// =================================================
 
 void loop()
 {
-   if (ClapDetecte()) {
-      
-      Serial.println("Clap détecté !");
-   }
-}
+    if (ClapDetecte())
+    {
+        Serial.println("CLAP DETECTE !");
 
+        if (!musiqueEnCours)
+        {
+            Serial.println("Lancement musique");
+            JouerMusiqueAuHasard();
+        }
+        else
+        {
+            Serial.println("Changement de musique");
+            JouerMusiqueAuHasard();
+        }
+    }
+}
