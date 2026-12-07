@@ -6,7 +6,7 @@
  *  @brief   Réception des messages de l'ESP32 et exécution des commandes.
  *
  *  @details La manette envoie ses messages à l'ESP32 du robot (ESP-NOW), qui
- *           les relaie ici par UART (Serial3). Ce module lit ces messages et
+ *           les relaie ici par UART (Serial2). Ce module lit ces messages et
  *           appelle la fonction qui correspond à chaque type. Il renvoie aussi
  *           l'état de la musique à la manette pour son LCD.
  *

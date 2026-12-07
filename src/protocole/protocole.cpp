@@ -10,6 +10,7 @@ uint8_t calculerChecksum(const Message &message){
     }
     return resultat;
 }
+
 Message creerMessage(uint8_t type, const uint8_t *donnees, uint8_t taille){
         static uint8_t compteur = 0;   // "static" : garde sa valeur entre deux appels
 
@@ -38,7 +39,7 @@ bool messageValide(const Message &message){
 void envoyerMessage(Stream &port, const Message &message){
     port.write((const uint8_t *)&message, sizeof(Message));
 }
-bool lireMessage(Stream &port, Message &sortie){
+bool lireMessage(Stream & port, Message &sortie){
       static uint8_t tampon[sizeof(Message)];
     static uint8_t position = 0;
 

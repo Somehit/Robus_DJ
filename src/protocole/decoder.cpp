@@ -20,11 +20,20 @@
 
 unsigned long dernierMessageMouvement = 0; // en millisecondes
 
+// LibRobus réserve Serial2 au Bluetooth : dès qu'un octet arrive, elle appelle
+// serialEvent2() -> BT_func, qui vaut NULL par défaut (le Mega redémarrerait).
+// Ce callback vide ne lit rien : les octets restent pour lireMessage().
+static void IgnorerBluetooth() {}
+
 void DecoderInit()
 {
-    // Serial3 = broches 14 (TX3) et 15 (RX3), reliées à l'ESP32.
+    // Serial2 (connecteur J14 « UART2 5V ») :
+    //   D16 (TX2) -> ESP32 GPIO16 (RX), via diviseur 1k/2k (ESP32 en 3,3 V)
+    //   D17 (RX2) <- ESP32 GPIO17 (TX)
     // Même vitesse que l'ESP32 (VITESSE_UART vient de protocole.h).
-    Serial3.begin(VITESSE_UART);
+    // Ne pas appeler BluetoothInit() : elle ouvre Serial2 à une autre vitesse.
+    Serial2.begin(VITESSE_UART);
+    BLUETOOTH_setCallback(IgnorerBluetooth);
 }
 
 void ActualiserDecoder()
@@ -34,7 +43,7 @@ void ActualiserDecoder()
     // Traite tous les messages complets déjà arrivés.
     // lireMessage() ne bloque pas : elle renvoie false dès qu'il n'y a
     // plus de message entier, le reste attend le prochain tour de loop().
-    while (lireMessage(Serial3, message))
+    while (lireMessage(Serial2, message))
     {
         TraiterMessage(message);
     }
@@ -48,6 +57,7 @@ void TraiterMessage(const Message &message)
     {
     case TYPE_VOLUME:
         // TODO
+        // changermusique(message.content)
         break;
 
     case TYPE_CHANSON:
@@ -88,5 +98,5 @@ void VerifierSecuriteMouvement()
 
 void EnvoyerEtatMusique()
 {
-    // TODO : creerMessage(TYPE_ETAT_MUSIQUE, ...) puis envoyerMessage(Serial3, ...)
+    // TODO : creerMessage(TYPE_ETAT_MUSIQUE, ...) puis envoyerMessage(Serial2, ...)
 }

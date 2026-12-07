@@ -1,35 +1,37 @@
-/**
- * ============================================================================
- *  Robot DJ — Projet de session S1 (Robus)
- * ============================================================================
- *  @file    main.cpp
- *  @brief   Point d'entrée du robot : setup() et loop().
- *
- *  @details Le main est volontairement VIDE pour l'instant. La boucle principale
- *           (tâche J3) appellera les fonctions des modules inclus ci-dessous.
- *
- *           Tâche (Google Sheets) :
- *             J3 (P0) Coder la boucle principale
- *
- *  @author  Harjot Singh Dragneer
- *  @date    2026-11-13
- * ============================================================================
- */
+#include <Arduino.h>
+#include <LibRobus.h>
+#include <protocole/protocole.h>
 
-#include <config.h>
-#include <bras-robotique/bras-robotique.h>
-#include <ecran-lcd/ecran-lcd.h>
-#include <lumiere-disco/lumiere-disco.h>
-#include <microphone/microphone.h>
-#include <mouvement/mouvement.h>
-#include <musique/musique.h>
-#include <securite/securite.h>
-#include <telecommande/telecommande.h>
+#define PORT_ESP Serial2   // D16 (TX2) / D17 (RX2), connecteur J14
+
+// LibRobus appelle serialEvent2() -> BT_func (NULL par défaut) dès qu'un octet
+// arrive sur Serial2 : sans ce callback vide, le Mega redémarre.
+static void IgnorerBluetooth() {}
 
 void setup()
 {
+    Serial.begin(115200);          // moniteur série USB
+    PORT_ESP.begin(VITESSE_UART);
+    BLUETOOTH_setCallback(IgnorerBluetooth);
+    Serial.println("Mega : test liaison ESP32");
 }
 
 void loop()
 {
+    Message message;
+    delay(1000);
+    Serial.print("rien recu");
+    while (lireMessage(PORT_ESP, message))
+    {
+        Serial.print("<- reçu  type=");
+        Serial.print(message.type);
+        Serial.print(" seq=");
+        Serial.print(message.sequence);
+        Serial.print(" contenu[0]=");
+        Serial.println(message.contenu[0]);
+
+        // On renvoie un écho : la séquence reçue dans contenu[0]
+        uint8_t donnees[1] = { message.sequence };
+        envoyerMessage(PORT_ESP, creerMessage(TYPE_ETAT_MUSIQUE, donnees, 1));
+    }
 }

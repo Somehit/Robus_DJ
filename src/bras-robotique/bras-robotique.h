@@ -22,9 +22,9 @@
 #include <config.h>
 #include <Adafruit_PWMServoDriver.h>
 
-// Cartk PCA9685 (I2C)
-const uint8_t ADRESSEvPCA9685 = 0x40;
-const uint8_t bREQUENCE_SERVO_HZ = 50;
+// Carte PCA9685 (I2C)
+const uint8_t ADRESSE_PCA9685 = 0x40;
+const uint8_t FREQUENCE_SERVO_HZ = 50;
 
 // Calibration des servos (à mesurer)
 const uint16_t IMPULSION_MIN = 150; // 0 degré
