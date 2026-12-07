@@ -410,12 +410,22 @@ void MusiquePrecedente()
 // Le volume réel sera contrôlé par les haut-parleurs/amplificateur.
 // -----------------------------------------------------------------------------
 
-void ModifierVolume(uint8_t /*nouveauVolume*/)
+void ModifierVolume(uint8_t Pourcentage)
 {
-    volumeActuel = VOLUME_MAX;
+    int volume030;
 
-    mp3.volume(VOLUME_MAX);
+    if(Pourcentage > 100)
+    {
+        Pourcentage = 100;
+    }else if (Pourcentage < 0)
+    {
+        Pourcentage = 0;
+    }
+
+    volume030 = 0.3*Pourcentage;
+    mp3.volume(volume030);
 }
+
 
 // -----------------------------------------------------------------------------
 // Fonction : Retourne le titre courant affiché à l'écran LCD
@@ -465,4 +475,9 @@ void ControleMusique(int NumPiste){
     }
 
 }*/
+void ControleVolume(int volume)
+{
 
+
+
+}
