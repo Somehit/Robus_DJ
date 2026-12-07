@@ -5,6 +5,14 @@
  *  @file    mouvement.cpp
  *  @brief   Chorégraphies du robot et sécurité des déplacements.
  *
+
+/**
+ * ============================================================================
+ *  Robot DJ — Projet de session S1 (Robus)
+ * ============================================================================
+ *  @file    mouvement.cpp
+ *  @brief   Chorégraphies du robot et sécurité des déplacements.
+ *
  *  @details Code des fonctions déclarées dans mouvement.h.
  *           Chaque fonction du .h doit être écrite ici, avec exactement la même
  *           signature. Les explications (paramètres, retour) sont dans le .h.
@@ -15,11 +23,549 @@
  */
 
 #include <mouvement/mouvement.h>
+#include <securite/securite.h>
+#include <telecommande/telecommande.h>
 
-// Autres modules utilisés par les fonctions de ce fichier
-#include <securite/securite.h> // VerifierArretUrgence() pendant les chorégraphies
 
-// --- Variables globales (déclarées « extern » dans le .h) ---
-PositionRobot position = {0.0f, 0.0f, 0.0f}; // au centre de la zone, face à l'avant
+int solGauche = 0;
+int solCentre = 0;
+int solDroite = 0;
 
-// TODO : écrire ici les fonctions déclarées dans mouvement.h
+
+
+
+
+//verifier si mode manuelle ou automatique
+void executer_mode(int bouton)
+{
+    if (bouton1 == 0)// mode automatique //variable telecomande.h
+    {
+        Choregraphie_hasard();
+    }
+    else
+    {
+        mouvement_manuellement();
+    }
+}
+
+void mouvement_manuellement(int direction)
+{
+    if (direction == 1)
+    {
+        manualMove(1, 1, false); // avance droit
+    }
+    else if (direction == 2)       // tourner a gauche
+    {
+        manualMove(-1, 1, true);
+    }
+    else if (direction == 3)       // tourner a droite
+    {
+        manualMove(1, -1, true);
+    }
+    else if (direction == 4)       // reculer
+    {
+        manualMove(-1, -1, false);
+    }
+    else                        // 0 : arret
+    {
+        manualMove(0, 0, false);
+    }
+}
+
+
+
+// Vérifie si un capteur voit la ligne
+bool ligneDetectee()
+{
+    int g = analogRead(PIN_CAPTEUR_GAUCHE);
+    int c = analogRead(PIN_CAPTEUR_CENTRE);
+    int d = analogRead(PIN_CAPTEUR_DROITE);
+
+    return (abs(g - solGauche) > MARGE_DETECTION) ||
+           (abs(c - solCentre) > MARGE_DETECTION) ||
+           (abs(d - solDroite) > MARGE_DETECTION);
+}
+
+// Avance vers l'intérieur du carré tout en surveillant les autres bords
+void avancerVersCentre(int dureeMs)
+{
+    for (int t = 0; t < dureeMs; t += 10)
+    {
+        if (ligneDetectee())
+        {
+            stopMotors();
+            return; // Arrêt immédiat si on approche d'un autre côté du carré
+        }
+        MOTOR_SetSpeed(LEFT, 0.30f);
+        MOTOR_SetSpeed(RIGHT, 0.30f);
+        delay(10);
+    }
+    stopMotors();
+}
+
+void initialisationcapteur()
+{
+    pinMode(PIN_CAPTEUR_GAUCHE, INPUT);
+    pinMode(PIN_CAPTEUR_CENTRE, INPUT);
+    pinMode(PIN_CAPTEUR_DROITE, INPUT);
+
+    long sommeG = 0;
+    long sommeC = 0;
+    long sommeD = 0;
+
+    for (int i = 0; i < 20; i++)
+    {
+        sommeG += analogRead(PIN_CAPTEUR_GAUCHE);
+        sommeC += analogRead(PIN_CAPTEUR_CENTRE);
+        sommeD += analogRead(PIN_CAPTEUR_DROITE);
+        delay(5);
+    }
+
+    solGauche = sommeG / 20;
+    solCentre = sommeC / 20;
+    solDroite = sommeD / 20;
+}
+// retourne true si voit ligne et contourne, sinon false
+bool resterzone()
+{
+    int g = analogRead(PIN_CAPTEUR_GAUCHE);
+    int c = analogRead(PIN_CAPTEUR_CENTRE);
+    int d = analogRead(PIN_CAPTEUR_DROITE);
+
+    bool ligneGauche = (abs(g - solGauche) > MARGE_DETECTION);
+    bool ligneCentre = (abs(c - solCentre) > MARGE_DETECTION);
+    bool ligneDroite = (abs(d - solDroite) > MARGE_DETECTION);
+
+    if (ligneCentre || (ligneGauche && ligneDroite))
+    {
+        stopMotors();
+        moveForward(-0.12f);
+        rotateDegrees(random(135, 166));
+        avancerVersCentre(1200);
+        return true;
+    }
+    else if (ligneGauche)
+    {
+        stopMotors();
+        moveForward(-0.10f);
+        rotateDegrees(120);
+        avancerVersCentre(1200);
+         return true;
+    }
+    else if (ligneDroite)
+    {
+        stopMotors();
+        moveForward(-0.10f);
+        rotateDegrees(-120);
+        avancerVersCentre(1200);
+         return true;
+    }
+       return false;
+}
+// remplace delay dans les choregraphie en verifiant les ligne en meme temp
+bool lignecoregraphie(int dureeMs)
+{
+    for (int t = 0; t < dureeMs; t += 10)
+    {
+        if (resterzone()== true)
+        {
+            return false;
+        }
+        delay(10);
+    }
+    return true;
+}
+bool lignecoregraphieAvance(int dureeMs)// si coregraphie recule (11)
+{
+    for (int t = 0; t < dureeMs; t += 10)
+    {
+        if (ligneDetectee())
+        {
+
+            MOTOR_SetSpeed(LEFT, 0.30f);
+            MOTOR_SetSpeed(RIGHT, 0.30f);
+            delay(3000);
+            stopMotors();
+            delay(300);
+            return false;
+
+        }
+        delay(10);
+    }
+    return true;
+}
+
+void Choregraphie1() // Cercle gauche
+{
+    MOTOR_SetSpeed(LEFT, 0.6f);
+    MOTOR_SetSpeed(RIGHT, 0.3f);
+
+
+    if (lignecoregraphie(3500)==false)
+    {
+        return;
+    }
+
+    stopMotors();
+}
+void Choregraphie2() // Cercle droite
+{
+    MOTOR_SetSpeed(LEFT, 0.3f);
+    MOTOR_SetSpeed(RIGHT, 0.6f);
+
+
+    if (lignecoregraphie(3500)==false)
+    {
+        return;
+    }
+
+    stopMotors();
+}
+
+void Choregraphie3() // 360 /reverse 360
+{
+    rotateDegrees(360);
+    if (lignecoregraphie(300)==false)
+    {
+        return;
+    }
+    stopMotors();
+    rotateDegrees(-360);
+      if (lignecoregraphie(300)==false)
+    {
+        return;
+    }
+    stopMotors();
+
+}
+void Choregraphie4()// spirale
+{
+   for (float d = -0.35f; d < 0.35f; d += 0.01f)
+   {
+        MOTOR_SetSpeed(LEFT, 0.65);
+        MOTOR_SetSpeed(RIGHT, d);
+        if (lignecoregraphie(100)==false)
+    {
+        return;
+    }
+
+   }
+    for (float d = 0.35f; d > -0.35f; d -= 0.01f)
+    {
+        MOTOR_SetSpeed(LEFT, 0.65);
+        MOTOR_SetSpeed(RIGHT, d);
+        if (lignecoregraphie(100)==false)
+    {
+        return;
+    }
+
+    }
+    stopMotors();
+
+}
+
+void Choregraphie5()//dvd
+{
+    unsigned long debut = millis();
+
+    while (millis() - debut < 20000)
+    {
+        moveForward(3.0f, ligneDetectee, 0.3f);
+        int g = analogRead(PIN_CAPTEUR_GAUCHE);
+        int c = analogRead(PIN_CAPTEUR_CENTRE);
+        int d = analogRead(PIN_CAPTEUR_DROITE);
+
+        bool ligneGauche = (abs(g - solGauche) > MARGE_DETECTION);
+        bool ligneCentre = (abs(c - solCentre) > MARGE_DETECTION);
+        bool ligneDroite = (abs(d - solDroite) > MARGE_DETECTION);
+
+        if (ligneCentre || (ligneGauche && ligneDroite))
+        {
+            stopMotors();
+            rotateDegrees(random(135, 166));
+
+        }
+        else if (ligneGauche)
+        {
+            stopMotors();
+            rotateDegrees(120);
+
+        }
+        else if (ligneDroite)
+        {
+            stopMotors();
+            rotateDegrees(-120);
+
+        }
+
+        MOTOR_SetSpeed(LEFT, 0.4f);
+        MOTOR_SetSpeed(RIGHT, 0.4f);
+        delay(10);
+    }
+    stopMotors();
+}
+void Choregraphie6()// demi cercle
+{
+    for (int i=0; i<2; i++)
+    {
+        MOTOR_SetSpeed(LEFT, 0.45);
+        MOTOR_SetSpeed(RIGHT, 0.20);
+        if (lignecoregraphie(1000)==false)
+        {
+            return;
+        }
+        MOTOR_SetSpeed(LEFT, 0.20);
+        MOTOR_SetSpeed(RIGHT, 0.45);
+        if (lignecoregraphie(1000)==false)
+        {
+            return;
+        }
+    }
+    stopMotors();
+
+}
+
+void Choregraphie7()// triangle
+{
+    moveForward(0.3, ligneDetectee);
+    if (resterzone()==true) return;
+    rotateDegrees(120);
+    if (lignecoregraphie(200)==false)
+    {
+        return;
+    }
+    moveForward(0.3, ligneDetectee);
+    if (resterzone()==true) return;
+    rotateDegrees(120);
+    if (lignecoregraphie(200)==false)
+    {
+        return;
+    }
+    moveForward(0.3, ligneDetectee);
+    if (resterzone()==true) return;
+    rotateDegrees(120);
+    if (lignecoregraphie(200)==false)
+    {
+         return;
+    }
+    stopMotors();
+}
+
+void Choregraphie8()// poisson
+{
+    for (int i=0; i<15; i++)
+    {
+        MOTOR_SetSpeed(LEFT, 0.1);
+        MOTOR_SetSpeed(RIGHT, 0.45);
+        if (lignecoregraphie(150)==false)
+        {
+            return;
+        }
+        MOTOR_SetSpeed(LEFT, 0.45);
+        MOTOR_SetSpeed(RIGHT, 0.1);
+        if (lignecoregraphie(150)==false)
+        {
+            return;
+        }
+    }
+    stopMotors();
+
+}
+void Choregraphie9()// sprint
+{
+MOTOR_SetSpeed(LEFT, 0.99);
+MOTOR_SetSpeed(RIGHT, 0.99);
+        if (lignecoregraphie(9000)==false)
+        {
+            return;
+        }
+        stopMotors();
+}
+void Choregraphie10()// echaufement, sprint
+{
+     for (int i=0; i<2; i++)
+    {
+        MOTOR_SetSpeed(LEFT, 0.0f);
+        MOTOR_SetSpeed(RIGHT, 0.45);
+        if (lignecoregraphie(150)==false)
+        {
+            return;
+        }
+        MOTOR_SetSpeed(LEFT, 0.0f);
+        MOTOR_SetSpeed(RIGHT, -0.45);
+        if (lignecoregraphie(300)==false)
+        {
+            return;
+        }
+        MOTOR_SetSpeed(LEFT, 0.45);
+        MOTOR_SetSpeed(RIGHT, 0.0);
+        if (lignecoregraphie(300)==false)
+        {
+            return;
+        }
+        MOTOR_SetSpeed(LEFT, -0.45);
+        MOTOR_SetSpeed(RIGHT, 0.0);
+        if (lignecoregraphie(300)==false)
+        {
+            return;
+        }
+    }
+    MOTOR_SetSpeed(LEFT, 0.85);
+    MOTOR_SetSpeed(RIGHT, 0.85);
+    if (lignecoregraphie(9000)==false)
+    {
+            return;
+    }
+    stopMotors();
+}
+void Choregraphie11()// echaufement, pas de sprint
+{
+     for (int i=0; i<2; i++)
+    {
+        MOTOR_SetSpeed(LEFT, 0.0f);
+        MOTOR_SetSpeed(RIGHT, 0.45);
+        if (lignecoregraphie(150)==false)
+        {
+            return;
+        }
+        MOTOR_SetSpeed(LEFT, 0.0f);
+        MOTOR_SetSpeed(RIGHT, -0.45);
+        if (lignecoregraphie(300)==false)
+        {
+            return;
+        }
+        MOTOR_SetSpeed(LEFT, 0.45);
+        MOTOR_SetSpeed(RIGHT, 0.0);
+        if (lignecoregraphie(300)==false)
+        {
+            return;
+        }
+        MOTOR_SetSpeed(LEFT, -0.45);
+        MOTOR_SetSpeed(RIGHT, 0.0);
+        if (lignecoregraphie(300)==false)
+        {
+            return;
+        }
+    }
+    stopMotors();
+}
+void Choregraphie12() // moon walk
+{
+    for (int i = 0; i < 10; i++)
+    {
+
+        MOTOR_SetSpeed(LEFT, -0.35f);
+        MOTOR_SetSpeed(RIGHT, -0.20f);
+        if (lignecoregraphieAvance(500)==false)
+        {
+            return;
+        }
+        MOTOR_SetSpeed(LEFT, -0.20f);
+        MOTOR_SetSpeed(RIGHT, -0.35f);
+        if (lignecoregraphieAvance(500)==false)
+        {
+            return;
+        }
+        stopMotors();
+
+
+        if (ligneDetectee())
+        {
+            avancerVersCentre(1200);
+            return;
+        }
+
+
+
+    }
+    stopMotors();
+}
+void Choregraphie13()//huit
+{
+        MOTOR_SetSpeed(LEFT, 0.6);
+        MOTOR_SetSpeed(RIGHT, 0.15);
+        if (lignecoregraphie(2500)==false)
+        {
+            return;
+        }
+        MOTOR_SetSpeed(LEFT, 0.15);
+        MOTOR_SetSpeed(RIGHT, 0.6);
+        if (lignecoregraphie(2500)==false)
+        {
+            return;
+        }
+        stopMotors();
+
+}
+
+
+
+void Choregraphie_hasard()
+{
+    static int derniere = -1;
+    int nombre = 0;
+    nombre = random(NB_CHOREGRAPHIES);// donne 0, 1 ou 2
+    while (nombre == derniere)
+    {
+        nombre = random(NB_CHOREGRAPHIES);
+    }
+    derniere = nombre;
+
+    if (nombre == 0)
+    {
+        Choregraphie1();
+    }
+    else if (nombre == 1)
+    {
+        Choregraphie2();
+    }
+
+    else if (nombre ==2)
+    {
+        Choregraphie3();
+    }
+
+    else if (nombre ==3)
+    {
+        Choregraphie4();
+    }
+
+    else if (nombre ==4)
+    {
+        Choregraphie5();
+    }
+       else if (nombre ==5)
+    {
+        Choregraphie6();
+    }
+
+    else if (nombre ==6)
+    {
+        Choregraphie7();
+    }
+
+    else if (nombre ==7)
+    {
+        Choregraphie8();
+    }
+    else if (nombre ==8)
+    {
+        Choregraphie9();
+    }
+    else if (nombre ==9)
+    {
+        Choregraphie10();
+    }
+    else if (nombre ==10)
+    {
+        Choregraphie11();
+    }
+    else if (nombre ==11)
+    {
+        Choregraphie12();
+    }
+    else if (nombre ==12)
+    {
+        Choregraphie13();
+    }
+}

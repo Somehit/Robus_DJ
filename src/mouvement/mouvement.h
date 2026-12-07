@@ -10,7 +10,10 @@
  *    C2 Chorégraphie 2
  *    C3 Chorégraphie 3
  *    C4 Détecter la présence de l'audience
- *    C5 Empêcher le robot de sortir de la zone (2 x 2 mètres)
+ *    C5 Empêcher le robot de sortir de la zone (2 x 2 mètres) //
+      C6 Mouvement manuelle
+ *    C5 Empêcher le robot de sortir de la zone (2 x 2 mètres) //
+      C6 Mouvement manuelle
  *
  *  @author  Charles Croteau
  *  @date    2026-11-13
@@ -23,83 +26,136 @@
 #include <config.h>
 #include <mouvement/motor/motor.h>
 
-const uint8_t NB_CHOREGRAPHIES = 3;
+const uint8_t NB_CHOREGRAPHIES = 13;
+// Broches des capteurs de ligne (Zone de danse - C5)
+constexpr uint8_t PIN_CAPTEUR_CENTRE = A12; // U2
+constexpr uint8_t PIN_CAPTEUR_GAUCHE = A11; // U3
+constexpr uint8_t PIN_CAPTEUR_DROITE = A13; // U1
 
-// Zone de danse (C5)
-const float ZONE_LARGEUR_M = 2.0f;
-const float ZONE_LONGUEUR_M = 2.0f;
-const float MARGE_ZONE_M = 0.25f; // à ajuster
+// Écart minimal par rapport au sol calibré pour détecter la bordure
+constexpr int MARGE_DETECTION = 110;
 
-// Détection de l'audience (C4)
-const uint8_t SONAR_AVANT = 0; // à confirmer
-const float DISTANCE_OBSTACLE_M = 0.30f;
 
-/** @brief Position du robot. (0, 0) est le centre de la zone. */
-struct PositionRobot
+
+
+
+void Choregraphie1();//cercle gauche
+void Choregraphie2();//cercle droit
+void Choregraphie3();//360
+void Choregraphie4();//spirale
+void Choregraphie5();//dvd
+void Choregraphie6();//demi cercle
+void Choregraphie7();//triangle
+void Choregraphie8();//poisson
+void Choregraphie9();//sprint
+void Choregraphie10();//echaufement sprint
+void Choregraphie11();//echauffement sans sprint
+void Choregraphie12();//moon walk
+void Choregraphie13();//huit
+
+/**
+ * @brief selon direction 0 a 5 fait le mouvement
+ */
+* void mouvement_manuellement(int direction);
+ * @brief selon direction 0 a 5 fait le mouvement
+ */
+
+/**
+ *
+ * @brief fait une coregraphie au hasard sans faire la derniere effectuee
+ */
+void Choregraphie_hasard();
+
+
+
+
+/**
+ * @brief Initialise le capteur, et calcul le seuil selon sol
+ */
+void initialisationcapteur();
+
+
+
+
+
+/**
+ * @brief Analyse les ligne, retourne quand ligne detecter
+ *
+ */
+bool ligneDetectee();
+
+
+/**
+ * @brief Avance vers l'intérieur du carré tout en surveillant les autres bords
+ *
+ */
+void avancerVersCentre(int dureeMs);
+
+
+/**
+ * @brief retourne true si voit ligne et contourne, sinon false
+ *
+ *
+ */
+void avancerVersCentre(int dureeMs);
+
+
+/**
+ * @brief retourne true si voit ligne et contourne, sinon false
+ *
+ */
+bool resterzone();
+
+
+/**
+ * @brief remplace delay dans les choregraphie en verifiant les ligne en meme temp
+ *
+ * @brief remplace delay dans les choregraphie en verifiant les ligne en meme temp
+ *
+ */
+bool lignecoregraphie(int dureeMs);
+
+
+/**
+ * @brief remplace delay dans les choregraphie en verifiant les ligne en meme temp si coregraphie recule
+ *
+ *
+ */
+bool lignecoregraphieAvance(int dureeMs);
+
+/**
+ * @brief verifie bouton manette effectue manuelle ou automatique(choregraphie)
+ *
+ *
+ */
+void executer_mode(int bouton);
+
+/*#
+define PIN_CAPTEUR_GAUCHE A11
+#define PIN_CAPTEUR_CENTRE A12
+#define PIN_CAPTEUR_DROITE A13
+#endif
+
+
+void setup()
 {
-    float x;           // mètres, + vers la droite
-    float y;           // mètres, + vers l'avant
-    float angleDegres; // 0 = face à l'avant, + vers la droite
-};
+  BoardInit();
+  MotorsInit();
+  randomSeed(analogRead(A15));
+  delay(1000);
 
-extern PositionRobot position;
 
-/** @brief Prépare les moteurs et remet la position à zéro. */
-void MouvementInit();
 
-/** @brief Chorégraphie 1 (C1). */
-void Choregraphie1();
+  initialisationcapteur();
+  tone(36, 1000, 200);
+}
 
-/** @brief Chorégraphie 2 (C2). */
-void Choregraphie2();
-
-/** @brief Chorégraphie 3 (C3). */
-void Choregraphie3();
-
-/**
- * @brief Lance une chorégraphie selon son numéro.
- * @param numero Numéro de la chorégraphie (1 à NB_CHOREGRAPHIES).
- */
-void LancerChoregraphie(uint8_t numero);
-
-/**
- * @brief Lance une chorégraphie au hasard.
- * @return Numéro de la chorégraphie lancée.
- */
-uint8_t LancerChoregraphieAuHasard();
-
-/**
- * @brief Vérifie s'il y a un obstacle devant le robot (C4).
- * @return true si un obstacle est à moins de DISTANCE_OBSTACLE_M.
- */
-bool ObstacleDevant();
-
-/**
- * @brief Vérifie si un point est dans la zone permise (C5).
- * @param x Position gauche/droite en mètres.
- * @param y Position avant/arrière en mètres.
- * @return true si le point est dans la zone.
- */
-bool EstDansZone(float x, float y);
-
-/**
- * @brief Vérifie si le robot peut avancer sans danger (C4, C5).
- * @param distanceMetres Distance prévue (négative = reculer).
- * @return true si l'arrivée est dans la zone et sans obstacle.
- */
-bool PeutAvancer(float distanceMetres);
-
-/**
- * @brief Avance seulement si c'est sécuritaire (C5).
- * @param distanceMetres Distance en mètres (négative = reculer).
- * @return true si le déplacement a été fait, false s'il a été refusé.
- */
-bool AvancerDansZone(float distanceMetres);
-
-/**
- * @brief Tourne sur place et met à jour l'orientation.
- * @param degres Angle en degrés (positif = droite, négatif = gauche).
- */
-void TournerDansZone(float degres);
+void loop()
+{
+Choregraphie12();
+//Choregraphie_hasard();
+delay(200);
+}
+*/
 
 #endif
