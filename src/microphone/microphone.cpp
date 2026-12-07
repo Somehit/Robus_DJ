@@ -14,10 +14,64 @@
  * ============================================================================
  */
 
+#include <Arduino.h>
 #include <microphone/microphone.h>
 
-// --- Variables globales (déclarées « extern » dans le .h) ---
+#define PIN_MICRO A3
+#define SEUIL_CLAP 568
+#define TEMPS_ENTRE_CLAPS 500
+
 bool microActif = true;
+
 unsigned long dernierClap = 0;
 
-// TODO : écrire ici les fonctions déclarées dans microphone.h
+bool clapDejaDetecte = false;
+
+void MicroInit()
+{
+    pinMode(PIN_MICRO, INPUT);
+
+    microActif = true;
+
+    Serial.println("Microphone initialise");
+}
+
+void ActiverMicro(bool etat)
+{
+    microActif = etat;
+}
+
+int lireNiveauSonore()
+{
+    return analogRead(PIN_MICRO);
+}
+
+bool ClapDetecte()
+{
+    if (!microActif)
+        return false;
+
+    int niveau = lireNiveauSonore();
+
+    unsigned long maintenant = millis();
+
+    // Rearmement après le claquement
+    if (niveau < SEUIL_CLAP - 30)
+    {
+        clapDejaDetecte = false;
+    }
+
+    // Détection du claquement
+    if (niveau > SEUIL_CLAP &&
+        !clapDejaDetecte &&
+        maintenant - dernierClap >= TEMPS_ENTRE_CLAPS)
+    {
+        clapDejaDetecte = true;
+
+        dernierClap = maintenant;
+
+        return true;
+    }
+
+    return false;
+}
