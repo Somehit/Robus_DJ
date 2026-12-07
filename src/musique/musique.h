@@ -40,14 +40,13 @@ constexpr int CMD_MODE_AUTO          = 5000;
 constexpr int CMD_VOLUME_PLUS        = 6000;
 constexpr int CMD_VOLUME_MOINS       = 7000;
 
-constexpr uint8_t NB_MUSIQUES = 24;
+constexpr uint8_t NB_MUSIQUES = 32;
 constexpr uint8_t AUCUNE_MUSIQUE = 255;
 
 // Volume en pourcentage
 constexpr uint8_t VOLUME_MAX = 30;
 constexpr uint8_t VOLUME_DEFAUT = VOLUME_MAX;
 
-extern const char *const TITRES_MUSIQUES[NB_MUSIQUES]; // 20 caractères max
 
 // Variables externes
 extern uint8_t musiqueActuelle; // 1 à NB_MUSIQUES, ou AUCUNE_MUSIQUE

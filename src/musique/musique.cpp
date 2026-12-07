@@ -108,7 +108,7 @@ void MusiqueInit()
 
     Serial1.begin(9600);
 
-    delay(3000);
+    delay(1000);
 
     if(!mp3.begin(Serial1))
     {
@@ -123,9 +123,7 @@ void MusiqueInit()
 
     mp3.volume(30);
 
-    delay(1000);
-
-    mp3.play(29);
+    mp3.play(9);  // À MODIFIER ÇA C'EST UN TEST POUR VOIR SI ÇA FONCTIONNE
 
     /*for(int i = 1; i <= 32; i++)
     {
@@ -138,6 +136,36 @@ void MusiqueInit()
     }*/
     
 }
+
+// -----------------------------------------------------------------------------
+// Fonction : Joue directement une chanson à partir de son numéro.
+//
+// Le numéro est basé sur l'ordre logique utilisé par le projet.
+//
+// Exemple :
+// numeroMusique = 0 -> "Ca m'enerve"
+// numeroMusique = 1 -> "Turn Down For What"
+// numeroMusique = 31 -> "Watermelon Sugar"
+// -----------------------------------------------------------------------------
+
+/*void JouerMusiqueNumero(uint8_t numeroMusique)
+{
+    // Vérification des limites
+    if(numeroMusique >= NB_MUSIQUES)
+    {
+        return;
+    }
+
+    // Met à jour la chanson active
+    musiqueActuelle = numeroMusique;
+
+    // Lance la lecture
+    mp3.play(
+        PLAYLIST[numeroMusique].numeroDfPlayer
+    );
+
+    musiqueEnCours = true;
+}*/
 
 
 enum ModeRobot
@@ -231,54 +259,70 @@ void LireCommandeESP32()
 // -----------------------------------------------------------------------------
 // Fonctionnalité des boutons
 // --------------------------------------------------------------------
-
+static unsigned long dernierBouton = 0;
 void ActualiserMusique()
 {
     // Bouton suivant
     if(digitalRead(PIN_BOUTON_SUIVANT) == LOW)
     {
-        MusiqueSuivante();
+        if(millis() - dernierBouton > 250)
+        {
+            MusiqueSuivante();
 
-        delay(250); // anti-rebond
+            dernierBouton = millis();
+        } // anti-rebond
     }
 
     // Bouton précédent
     if(digitalRead(PIN_BOUTON_PRECEDENT) == LOW)
     {
-        MusiquePrecedente();
+        if(millis() - dernierBouton > 250)
+        {
+            MusiquePrecedente();
 
-        delay(250);
+            dernierBouton = millis();
+        } 
+        
     }
 
     // Bouton lecture / pause
-    if(digitalRead(PIN_BOUTON_PLAY_PAUSE) == LOW)
+   if(digitalRead(PIN_BOUTON_PLAY_PAUSE) == LOW)
     {
-        if(musiqueEnCours)
+    if(millis() - dernierBouton > 250)
         {
-            PauseMusique();
-        }
-        else
-        {
-            JouerMusique();
-        }
+            if(musiqueEnCours)
+         {
+                PauseMusique();
+            }
+            else
+            {
+                JouerMusique();
+            }
 
-        delay(250);
+            dernierBouton = millis();
+        }
     }
-
     // Volume +
     if(digitalRead(PIN_BOUTON_VOLUME_PLUS) == LOW)
     {
-        ModifierVolume(volumeActuel + 1);
+        if(millis() - dernierBouton > 250)
+        {
+            ModifierVolume(volumeActuel + 1);
 
-        delay(150);
+            dernierBouton = millis();
+        } 
+        
     }
 
     // Volume -
     if(digitalRead(PIN_BOUTON_VOLUME_MOINS) == LOW)
     {
-        ModifierVolume(volumeActuel - 1);
+        if(millis() - dernierBouton > 250)
+        {
+            ModifierVolume(volumeActuel - 1);
 
-        delay(150);
+            dernierBouton = millis();
+        } 
     }
 }
 

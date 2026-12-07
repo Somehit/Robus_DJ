@@ -36,6 +36,8 @@ void setup()
 
     MusiqueInit();
 
+    JouerMusique(); 
+
 }
 
 void loop()
