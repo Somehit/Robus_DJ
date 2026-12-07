@@ -19,82 +19,67 @@
 
 #ifndef MUSIQUE_H
 #define MUSIQUE_H
-
 #include <config.h>
 
-const uint8_t NB_MUSIQUES = 5; // à ajuster (B6)
-const uint8_t AUCUNE_MUSIQUE = 0;
+// ============================================================================
+// Broches des boutons
+// ============================================================================
+
+constexpr uint8_t PIN_BOUTON_SUIVANT = 22;
+constexpr uint8_t PIN_BOUTON_PRECEDENT = 23;
+constexpr uint8_t PIN_BOUTON_PLAY_PAUSE = 24;
+constexpr uint8_t PIN_BOUTON_VOLUME_PLUS = 25;
+constexpr uint8_t PIN_BOUTON_VOLUME_MOINS = 26;
+
+// Commandes ESP32 -> Mega
+constexpr int CMD_PLAY_PAUSE         = 1000;
+constexpr int CMD_MUSIQUE_SUIVANTE   = 2000;
+constexpr int CMD_MUSIQUE_PRECEDENTE = 3000;
+constexpr int CMD_MODE_MANUEL        = 4000;
+constexpr int CMD_MODE_AUTO          = 5000;
+constexpr int CMD_VOLUME_PLUS        = 6000;
+constexpr int CMD_VOLUME_MOINS       = 7000;
+
+constexpr uint8_t NB_MUSIQUES = 32;
+constexpr uint8_t AUCUNE_MUSIQUE = 255;
 
 // Volume en pourcentage
-const uint8_t VOLUME_MIN = 0;
-const uint8_t VOLUME_MAX = 100;
-const uint8_t VOLUME_DEFAUT = 50;
-const uint8_t PAS_VOLUME = 10;
+constexpr uint8_t VOLUME_MAX = 30;
+constexpr uint8_t VOLUME_DEFAUT = VOLUME_MAX;
 
-extern const char *const TITRES_MUSIQUES[NB_MUSIQUES]; // 20 caractères max
+
+// Variables externes
 extern uint8_t musiqueActuelle; // 1 à NB_MUSIQUES, ou AUCUNE_MUSIQUE
 extern uint8_t volumeActuel;
 extern bool musiqueEnCours;
 
-/** @brief Démarre le lecteur MP3 et règle le volume à VOLUME_DEFAUT. */
+// Initialisation
 void MusiqueInit();
 
-/**
- * @brief Fait jouer une piste (B3).
- * @param numero Numéro de la piste (1 à NB_MUSIQUES).
- */
-void JouerMusique(uint8_t numero);
-
-/** @brief Arrête la musique en cours. */
+// Lecture MP3
+void JouerMusique();
+void PauseMusique();
+void ReprendreMusique();
 void ArreterMusique();
 
-/**
- * @brief Fait jouer une piste au hasard, sans répétition (B5).
- * @return Numéro de la piste choisie.
- */
-uint8_t JouerMusiqueAuHasard();
+// Navigation
+void MusiqueSuivante();
+void MusiquePrecedente();
 
-/**
- * @brief Passe à la piste suivante (B7).
- * @return Numéro de la nouvelle piste.
- */
-uint8_t MusiqueSuivante();
+// Volume
+void ModifierVolume(uint8_t nouveauVolume);
 
-/**
- * @brief Revient à la piste précédente (B7).
- * @return Numéro de la nouvelle piste.
- */
-uint8_t MusiquePrecedente();
+// Interface LCD
+const char* ObtenirTitreMusique();
+uint8_t ObtenirNumeroPiste();
 
-/**
- * @brief Indique si la piste en cours vient de se terminer.
- * @return true si la piste vient de finir.
- */
-bool MusiqueTerminee();
+// Boutons
+void ActualiserMusique();
 
-/**
- * @brief Donne le titre d'une piste.
- * @param numero Numéro de la piste (1 à NB_MUSIQUES).
- * @return Titre de la piste, ou "" si le numéro est invalide.
- */
-const char *TitreMusique(uint8_t numero);
+// Communication ESP32
+void LireCommandeESP32();
 
-/**
- * @brief Règle le volume (B4).
- * @param pourcentage Volume voulu (0 à 100).
- */
-void ReglerVolume(uint8_t pourcentage);
 
-/**
- * @brief Monte le volume de PAS_VOLUME (B4).
- * @return Nouveau volume en pourcentage.
- */
-uint8_t MonterVolume();
-
-/**
- * @brief Baisse le volume de PAS_VOLUME (B4).
- * @return Nouveau volume en pourcentage.
- */
-uint8_t BaisserVolume();
+void ControleMusique(int NumPiste);
 
 #endif

@@ -26,10 +26,39 @@
 #include <securite/securite.h>
 #include <telecommande/telecommande.h>
 
+
+
 void setup()
 {
+    Serial.begin(115200);
+
+    BoardInit();
+
+    MusiqueInit();
+
+    JouerMusique(); 
+
 }
 
 void loop()
 {
+
 }
+
+
+/*void setup()
+{
+    Serial.begin(115200);
+
+    BoardInit();
+
+    musiqueActuelle = 0;
+    MusiqueInit();
+
+    JouerMusique();
+}
+void loop()
+{
+    ActualiserMusique();
+    LireCommandeESP32();
+}*/
