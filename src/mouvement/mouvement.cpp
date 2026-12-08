@@ -24,16 +24,12 @@
 
 #include <mouvement/mouvement.h>
 #include <securite/securite.h>
-#include <telecommande/telecommande.h>
-
+#include <protocole/decoder.h>   // ActualiserDecoder, modeRobot, arretUrgence
+#include <bras-robotique/bras-robotique.h>   // Pose67, BrasAuRepos
 
 int solGauche = 0;
 int solCentre = 0;
 int solDroite = 0;
-
-
-
-
 
 //verifier si mode manuelle ou automatique
 void executer_mode(int bouton)
@@ -167,6 +163,14 @@ bool lignecoregraphie(int dureeMs)
 {
     for (int t = 0; t < dureeMs; t += 10)
     {
+        // Écoute la manette pendant la danse
+        ActualiserDecoder();
+        if (arretUrgence || modeRobot != MODE_AUTOMATIQUE)
+        {
+            stopMotors();
+            return false;   // la chorégraphie fait "return"
+        }
+
         if (resterzone()== true)
         {
             return false;
@@ -500,6 +504,32 @@ void Choregraphie13()//huit
 
 
 
+void Choregraphie14()// 67 : geste 6-7 avec les bras en se dandinant
+{
+    for (int i = 0; i < 8; i++)
+    {
+        Pose67(true);                    // 6 : bras gauche en haut
+        MOTOR_SetSpeed(LEFT, -0.25f);    // pivote un peu à gauche
+        MOTOR_SetSpeed(RIGHT, 0.25f);
+        if (lignecoregraphie(250) == false)
+        {
+            BrasAuRepos();
+            return;
+        }
+
+        Pose67(false);                   // 7 : bras droit en haut
+        MOTOR_SetSpeed(LEFT, 0.25f);     // pivote un peu à droite
+        MOTOR_SetSpeed(RIGHT, -0.25f);
+        if (lignecoregraphie(250) == false)
+        {
+            BrasAuRepos();
+            return;
+        }
+    }
+    stopMotors();
+    BrasAuRepos();
+}
+
 void Choregraphie_hasard()
 {
     static int derniere = -1;
@@ -567,5 +597,9 @@ void Choregraphie_hasard()
     else if (nombre ==12)
     {
         Choregraphie13();
+    }
+    else if (nombre == 13)
+    {
+        Choregraphie14();
     }
 }

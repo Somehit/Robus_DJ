@@ -5,38 +5,51 @@
 #include <microphone/microphone.h>
 #include <mouvement/mouvement.h>
 #include <protocole/decoder.h>
-#include
-
-#define PORT_ESP Serial2   // D16 (TX2) / D17 (RX2), connecteur J14
-
-// LibRobus appelle serialEvent2() -> BT_func (NULL par défaut) dès qu'un octet
-// arrive sur Serial2 : sans ce callback vide, le Mega redémarre.
-static void IgnorerBluetooth() {}
 
 void setup()
 {
-    Serial.begin(115200);          // moniteur série USB
-    PORT_ESP.begin(VITESSE_UART);
-    BLUETOOTH_setCallback(IgnorerBluetooth);
-    Serial.println("Mega : test liaison ESP32");
+    BoardInit();
+    MotorsInit();
+    initialisationcapteur();
+    MusiqueInit();
+    BrasInit();
+    DecoderInit();
+    MicroInit();
+
+    randomSeed(analogRead(A15)); //pour utiliser random
 }
 
 void loop()
 {
-    Message message;
-    delay(1000);
-    Serial.print("rien recu");
-    while (lireMessage(PORT_ESP, message))
-    {
-        Serial.print("<- reçu  type=");
-        Serial.print(message.type);
-        Serial.print(" seq=");
-        Serial.print(message.sequence);
-        Serial.print(" contenu[0]=");
-        Serial.println(message.contenu[0]);
+    ActualiserDecoder(); // FONCTION POUR TRAITER LES MESSAGES
 
-        // On renvoie un écho : la séquence reçue dans contenu[0]
-        uint8_t donnees[1] = { message.sequence };
-        envoyerMessage(PORT_ESP, creerMessage(TYPE_ETAT_MUSIQUE, donnees, 1));
+    if (arretUrgence)
+    {
+        stopMotors();
+        return;
     }
+
+    // Bumper arrière : spam de 6-7 pendant 1 minute (non interruptible)
+    static bool bumperArriereAvant = false;
+    bool bumperArriere = ROBUS_IsBumper(REAR);
+    if (bumperArriere && !bumperArriereAvant)   // seulement au moment de l'appui
+    {
+        stopMotors();
+        Spam67(DUREE_SPAM_67_MS);
+    }
+    bumperArriereAvant = bumperArriere;
+
+    // Mode automatique : une danse, puis loop() recommence -> la suivante
+    if (modeRobot == MODE_AUTOMATIQUE && MusiqueJoue())
+    {
+        Choregraphie_hasard();
+        LancerMouvementBras(random(1, NB_MOUVEMENTS_BRAS + 1));
+    }
+
+    if(ClapDetecte() && !MusiqueJoue()){
+        JouerMusiqueAuHasard();
+        LancerMouvementBras(random(1, NB_MOUVEMENTS_BRAS + 1));
+    }
+
+
 }

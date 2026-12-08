@@ -39,6 +39,12 @@ const uint8_t ANGLE_TENIR_TELECOMMANDE = 45; // à ajuster
 const unsigned long DELAI_PAR_DEGRE_MS = 5;
 const uint8_t NB_MOUVEMENTS_BRAS = 3;
 
+// Geste 6-7 : les épaules alternent entre ces deux angles (à ajuster sur le robot)
+const uint8_t ANGLE_67_HAUT = 130;
+const uint8_t ANGLE_67_BAS = 50;
+const unsigned long DELAI_67_MS = 150;        // temps pour que le servo arrive
+const unsigned long DUREE_SPAM_67_MS = 60000; // spam du bumper arrière : 1 minute
+
 // Les servos du côté droit sont montés en miroir de ceux de gauche : pour le
 // même geste, ils doivent tourner dans l'autre sens (angle -> 180 - angle).
 // Mettre à false si les deux côtés tournent dans le même sens.
@@ -109,5 +115,20 @@ void TenirTelecommande();
 
 /** @brief Relâche la télécommande et retourne au repos. */
 void LacherTelecommande();
+
+/**
+ * @brief Une moitié du geste 6-7 : un bras en haut, l'autre en bas.
+ *        Bouge les épaules d'un coup (ne bloque pas) : attendre DELAI_67_MS
+ *        avant la pose suivante pour que les servos aient le temps d'arriver.
+ * @param gaucheEnHaut true : bras gauche en haut, false : bras droit en haut.
+ */
+void Pose67(bool gaucheEnHaut);
+
+/**
+ * @brief Fait le plus de 6-7 possible pendant une durée (bloquante).
+ * @param dureeMs Durée en millisecondes (ex. DUREE_SPAM_67_MS).
+ * @return Nombre de 6-7 faits.
+ */
+uint16_t Spam67(unsigned long dureeMs);
 
 #endif

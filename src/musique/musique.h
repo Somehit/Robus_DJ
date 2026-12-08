@@ -97,4 +97,14 @@ uint8_t MonterVolume();
  */
 uint8_t BaisserVolume();
 
+
+void ReprendreMusique();
+
+/**
+ * @brief Indique si une musique joue en ce moment.
+ * @details Lit aussi le message « piste terminée » du DFPlayer, sans bloquer.
+ *          À appeler souvent (dans loop()) pour que l'état reste à jour.
+ * @return true si une musique joue, false si elle est en pause, arrêtée ou finie.
+ */
+bool MusiqueJoue();
 #endif

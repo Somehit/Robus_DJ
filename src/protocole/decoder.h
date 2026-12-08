@@ -24,9 +24,18 @@
 #include <config.h>
 #include <protocole/protocole.h>
 #include <musique/musique.h>
+#include <mouvement/mouvement.h>
 
 // Arrêt des moteurs si aucun TYPE_MOUVEMENT n'arrive pendant ce délai
 const unsigned long DELAI_SECURITE_MOUVEMENT_MS = 300;
+
+// Mode du robot : manuel (manette) ou automatique (danses en boucle)
+enum ModeRobot : uint8_t { MODE_MANUEL, MODE_AUTOMATIQUE };
+
+// Changées par TraiterMessage(), lues par loop() et par les chorégraphies.
+// Le décodeur ne lance jamais une danse lui-même : il change seulement l'état.
+extern ModeRobot modeRobot;
+extern bool arretUrgence;
 
 /** @brief Démarre la liaison série avec l'ESP32 (à appeler après BoardInit()). */
 void DecoderInit();

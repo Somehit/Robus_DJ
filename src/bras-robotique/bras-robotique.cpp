@@ -137,3 +137,36 @@ void TenirTelecommande(){
 void LacherTelecommande(){
     PositionBras(ANGLE_REPOS, ANGLE_REPOS, ANGLE_REPOS, ANGLE_REPOS);
 }
+
+void Pose67(bool gaucheEnHaut){
+    uint8_t epauleGauche = gaucheEnHaut ? ANGLE_67_HAUT : ANGLE_67_BAS;
+    uint8_t epauleDroite = gaucheEnHaut ? ANGLE_67_BAS  : ANGLE_67_HAUT;
+
+    // Côté droit monté en miroir (même règle que PositionBras)
+    if (COTE_DROIT_INVERSE) {
+        epauleDroite = ANGLE_MAX - epauleDroite;
+    }
+
+    // BougerServo et non PositionBras : on saute directement à l'angle,
+    // c'est beaucoup plus rapide (PositionBras avance de 1° toutes les 5 ms).
+    BougerServo(EPAULE_GAUCHE, epauleGauche);
+    BougerServo(EPAULE_DROITE, epauleDroite);
+}
+
+uint16_t Spam67(unsigned long dureeMs){
+    uint16_t compteur = 0;
+    unsigned long debut = millis();
+
+    while (millis() - debut < dureeMs) {
+        Pose67(true);            // 6
+        delay(DELAI_67_MS);
+        Pose67(false);           // 7
+        delay(DELAI_67_MS);
+        compteur++;
+    }
+
+    BrasAuRepos();
+    Serial.print("6-7 faits : ");
+    Serial.println(compteur);
+    return compteur;
+}

@@ -19,6 +19,8 @@
 // --- Variables globales ---
 
 unsigned long dernierMessageMouvement = 0; // en millisecondes
+ModeRobot modeRobot = MODE_MANUEL;
+bool arretUrgence = false;
 
 // LibRobus réserve Serial2 au Bluetooth : dès qu'un octet arrive, elle appelle
 // serialEvent2() -> BT_func, qui vaut NULL par défaut (le Mega redémarrerait).
@@ -56,38 +58,48 @@ void TraiterMessage(const Message &message)
     switch (message.type)
     {
         case TYPE_VOLUME:
-        ModifierVolume(message.contenu[0]);
-        // TODO
-        // changermusique(message.content)
-        break;
-
-    case TYPE_CHANSON:
-        // TODO
-        break;
-
-    case TYPE_MOUVEMENT:
-        // TODO
-        break;
-
-    case TYPE_CHOREGRAPHIE:
-        // TODO
-        break;
-
-    case TYPE_BRAS:
-        // TODO
-        break;
-
-    case TYPE_MODE:
-        // TODO
-        break;
-
-    case TYPE_ARRET_URGENCE:
-        // TODO
-        break;
-
-    default:
+            ReglerVolume(message.contenu[0]);
+            break;
+        case TYPE_DOWN_VOLUME:
+            BaisserVolume();
+            break;
+        case TYPE_UP_VOLUME:
+            MonterVolume();
+            break;
+        case TYPE_PAUSE_PLAY:
+            if(musiqueEnCours)
+                ArreterMusique();
+            ReprendreMusique();
+            break;
+        case TYPE_SELECT_SONG:
+            JouerMusique(message.contenu[0]);
+            break;
+        case TYPE_NEXT_SONG:
+            MusiqueSuivante();
+            break;
+        case TYPE_PREVIOUS_SONG:
+            MusiquePrecedente();
+            break;
+        case TYPE_SWITCH_MODE:
+            // Bascule manuel <-> automatique
+            modeRobot = (modeRobot == MODE_MANUEL) ? MODE_AUTOMATIQUE : MODE_MANUEL;
+            stopMotors();
+            break;
+        case TYPE_MOVEMENT:
+            // Ignoré en automatique : ce sont les danses qui pilotent les moteurs
+            if (modeRobot == MODE_MANUEL)
+            {
+                mouvement_manuellement(message.contenu[0]);
+                dernierMessageMouvement = millis();
+            }
+            break;
+        case TYPE_STOP_URGENCE:
+            arretUrgence = true;
+            stopMotors();
+            break;
+        default:
         // Type inconnu : on ignore le message
-        break;
+            break;
     }
 }
 

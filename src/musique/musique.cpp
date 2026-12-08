@@ -376,6 +376,45 @@ void ReprendreMusique()
 }
 
 // -----------------------------------------------------------------------------
+// Fonction : Indique si une musique joue en ce moment
+// -----------------------------------------------------------------------------
+
+bool MusiqueJoue()
+{
+    // Quand une piste se termine, le DFPlayer envoie un message.
+    // available() ne bloque pas : il regarde seulement si un message est arrivé.
+    if (mp3.available() && mp3.readType() == DFPlayerPlayFinished)
+    {
+        musiqueEnCours = false;
+    }
+
+    return musiqueEnCours;
+}
+
+// -----------------------------------------------------------------------------
+// Fonction : Joue une chanson au hasard, jamais deux fois la même de suite (B5)
+// -----------------------------------------------------------------------------
+
+uint8_t JouerMusiqueAuHasard()
+{
+    // Nombre de chansons dans PLAYLIST (se met à jour tout seul si on en ajoute)
+    const uint8_t nbPistes = sizeof(PLAYLIST) / sizeof(PLAYLIST[0]);
+
+    // random(1, nbPistes + 1) donne un numéro de 1 à nbPistes
+    uint8_t numero = random(1, nbPistes + 1);
+    while (nbPistes > 1 && numero == musiqueActuelle)
+    {
+        numero = random(1, nbPistes + 1);   // même chanson que la dernière : on retire
+    }
+
+    musiqueActuelle = numero;               // 1 à nbPistes (comme dans musique.h)
+    mp3.play(PLAYLIST[numero - 1].numeroDfPlayer);   // PLAYLIST commence à l'indice 0
+    musiqueEnCours = true;
+
+    return numero;
+}
+
+// -----------------------------------------------------------------------------
 // Fonction : Chanson suivante
 // -----------------------------------------------------------------------------
 

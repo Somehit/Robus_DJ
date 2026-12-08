@@ -26,7 +26,7 @@
 #include <config.h>
 #include <mouvement/motor/motor.h>
 
-const uint8_t NB_CHOREGRAPHIES = 13;
+const uint8_t NB_CHOREGRAPHIES = 14;
 // Broches des capteurs de ligne (Zone de danse - C5)
 constexpr uint8_t PIN_CAPTEUR_CENTRE = A12; // U2
 constexpr uint8_t PIN_CAPTEUR_GAUCHE = A11; // U3
@@ -35,9 +35,7 @@ constexpr uint8_t PIN_CAPTEUR_DROITE = A13; // U1
 // Écart minimal par rapport au sol calibré pour détecter la bordure
 constexpr int MARGE_DETECTION = 110;
 
-
-
-
+void mouvement_manuellement(int direction);
 
 void Choregraphie1();//cercle gauche
 void Choregraphie2();//cercle droit
@@ -52,20 +50,20 @@ void Choregraphie10();//echaufement sprint
 void Choregraphie11();//echauffement sans sprint
 void Choregraphie12();//moon walk
 void Choregraphie13();//huit
+void Choregraphie14();//67
 
 /**
  * @brief selon direction 0 a 5 fait le mouvement
  */
-* void mouvement_manuellement(int direction);
- * @brief selon direction 0 a 5 fait le mouvement
- */
+
+void mouvement_manuellement(int direction);
+
 
 /**
  *
  * @brief fait une coregraphie au hasard sans faire la derniere effectuee
  */
 void Choregraphie_hasard();
-
 
 
 
