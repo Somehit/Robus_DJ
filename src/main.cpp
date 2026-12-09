@@ -28,8 +28,22 @@
 
 void setup()
 {
+  BoardInit();
+  MotorsInit();
+  delay(1000);
 }
 
 void loop()
 {
+moveForward(3);
+delay(1000);
+moveForward(-3);
+delay(1000);
+rotateDegrees(90);
+delay(1000);
+rotateDegrees(-180);
+delay(1000);
+rotateDegrees(90);
+stopMotors();
+while(true);
 }
