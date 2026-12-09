@@ -25,7 +25,7 @@
 //   12          batterie faible
 //   16, 17      Serial2 : ESP32 du robot (D16 TX2, D17 RX2)
 //   18, 19      Serial1 : lecteur MP3 YX5300
-//   20, 21      I2C : écran LCD (0x27), carte PCA9685 (0x40)
+//   20, 21      I2C : INA219 Arduino-X (0x40), écran LCD (0x27), carte PCA9685 (0x41)
 //   22 à 25     sonars
 //   26 à 29     bumpers (avant, gauche, arrière, droit)
 //   30, 31      direction des moteurs

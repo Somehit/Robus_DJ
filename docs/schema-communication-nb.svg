@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 560" width="2440" height="1120" font-family="Arial, Helvetica, sans-serif" fill="#000">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000"/></marker></defs>
+<rect width="1220" height="560" fill="#fff"/>
+<rect x="10" y="120" width="234" height="215" rx="14" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="28" y="143" font-size="13" font-weight="700">DANS LA MAIN</text>
+<rect x="334" y="14" width="876" height="472" rx="14" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="352" y="38" font-size="13" font-weight="700">SUR LE ROBOT</text>
+<rect x="30" y="155" width="200" height="150" rx="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="46" y="182" font-size="16" font-weight="700">Télécommande</text>
+<text x="46" y="205" font-size="13">ESP32 · boutons · LCD</text>
+<text x="46" y="226" font-size="13">creerMessage(type…)</text>
+<text x="46" y="247" font-size="13">esp_now_send()</text>
+<rect x="350" y="155" width="220" height="150" rx="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="366" y="182" font-size="16" font-weight="700">ESP32 du robot</text>
+<text x="366" y="205" font-size="13">file radio (8 messages)</text>
+<text x="366" y="226" font-size="13">STOP_URGENCE en tête</text>
+<text x="366" y="247" font-size="13">relais radio ⇄ UART</text>
+<rect x="710" y="110" width="220" height="240" rx="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="726" y="137" font-size="16" font-weight="700">Arduino Mega</text>
+<text x="726" y="160" font-size="13">ActualiserDecoder()</text>
+<text x="726" y="181" font-size="13">cherche 0xAA, lit 11 octets</text>
+<text x="726" y="202" font-size="13">rejette si checksum faux</text>
+<text x="726" y="235" font-size="13">TraiterMessage()</text>
+<text x="726" y="256" font-size="13">→ musique, mode,</text>
+<text x="726" y="277" font-size="13">mouvement, arrêt</text>
+<rect x="1030" y="42" width="165" height="62" rx="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="1046" y="69" font-size="16" font-weight="700">DFPlayer</text>
+<text x="1046" y="92" font-size="13">lecteur MP3</text>
+<rect x="1030" y="142" width="165" height="62" rx="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="1046" y="169" font-size="16" font-weight="700">PCA9685</text>
+<text x="1046" y="192" font-size="13">4 servos des bras</text>
+<rect x="1030" y="242" width="165" height="62" rx="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="1046" y="269" font-size="16" font-weight="700">INA219</text>
+<text x="1046" y="292" font-size="13">batterie (LibRobus)</text>
+<rect x="1030" y="342" width="165" height="62" rx="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="1046" y="369" font-size="16" font-weight="700">Moteurs</text>
+<text x="1046" y="392" font-size="13">roues + encodeurs</text>
+<rect x="370" y="395" width="180" height="62" rx="8" fill="#fff" stroke="#000" stroke-width="2"/>
+<text x="386" y="422" font-size="16" font-weight="700">Écran des yeux</text>
+<text x="386" y="445" font-size="13">GC9A01 rond</text>
+<path d="M232.0,205.0 L234.0,208.5 L236.0,210.0 L238.0,208.5 L240.0,205.0 L242.0,201.5 L244.0,200.0 L246.0,201.5 L248.0,205.0 L250.0,208.5 L252.0,210.0 L254.0,208.5 L256.0,205.0 L258.0,201.5 L260.0,200.0 L262.0,201.5 L264.0,205.0 L266.0,208.5 L268.0,210.0 L270.0,208.5 L272.0,205.0 L274.0,201.5 L276.0,200.0 L278.0,201.5 L280.0,205.0 L282.0,208.5 L284.0,210.0 L286.0,208.5 L288.0,205.0 L290.0,201.5 L292.0,200.0 L294.0,201.5 L296.0,205.0 L298.0,208.5 L300.0,210.0 L302.0,208.5 L304.0,205.0 L306.0,201.5 L308.0,200.0 L310.0,201.5 L312.0,205.0 L314.0,208.5 L316.0,210.0 L318.0,208.5 L320.0,205.0 L322.0,201.5 L324.0,200.0 L326.0,201.5 L328.0,205.0 L330.0,208.5 L332.0,210.0 L334.0,208.5 L336.0,205.0 L338.0,201.5" fill="none" stroke="#000" stroke-width="2.5"/>
+<line x1="336" y1="205" x2="346" y2="205" stroke="#000" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="289" y="188" font-size="12" font-style="italic" text-anchor="middle">ESP-NOW</text>
+<text x="289" y="232" font-size="12" font-style="italic" text-anchor="middle">radio 2,4 GHz</text>
+<line x1="346" y1="262" x2="236" y2="262" stroke="#000" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="289" y="282" font-size="12" font-style="italic" text-anchor="middle">retour (prévu)</text>
+<line x1="572" y1="205" x2="706" y2="205" stroke="#000" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="639" y="194" font-size="13" font-style="italic" text-anchor="middle">UART Serial2</text>
+<text x="639" y="225" font-size="13" font-style="italic" text-anchor="middle">115 200 bauds</text>
+<line x1="706" y1="262" x2="576" y2="262" stroke="#000" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="639" y="282" font-size="13" font-style="italic" text-anchor="middle">état (prévu)</text>
+<line x1="460" y1="307" x2="460" y2="391" stroke="#000" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="470" y="355" font-size="13" font-style="italic" text-anchor="start">SPI</text>
+<polyline points="932,150 960,150 960,73 1026,73" fill="none" stroke="#000" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="968" y="108" font-size="13" font-style="italic">Serial1</text><text x="968" y="125" font-size="13" font-style="italic">9600</text>
+<line x1="932" y1="173" x2="1026" y2="173" stroke="#000" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="980" y="164" font-size="13" font-style="italic" text-anchor="middle">I2C 0x41</text>
+<line x1="932" y1="273" x2="1026" y2="273" stroke="#000" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="980" y="264" font-size="13" font-style="italic" text-anchor="middle">I2C 0x40</text>
+<polyline points="932,320 960,320 960,373 1026,373" fill="none" stroke="#000" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="995" y="364" font-size="13" font-style="italic" text-anchor="middle">LibRobus</text>
+<path d="M330.0,522.0 L332.0,525.1 L334.0,525.9 L336.0,523.7 L338.0,520.3 L340.0,518.1 L342.0,518.9 L344.0,522.0 L346.0,525.1 L348.0,525.9 L350.0,523.7 L352.0,520.3 L354.0,518.1 L356.0,518.9 L358.0,522.0 L360.0,525.1 L362.0,525.9 L364.0,523.7 L366.0,520.3 L368.0,518.1 L370.0,518.9 L372.0,522.0 L374.0,525.1 L376.0,525.9 L378.0,523.7 L380.0,520.3 L382.0,518.1 L384.0,518.9 L386.0,522.0 L388.0,525.1 L390.0,525.9" fill="none" stroke="#000" stroke-width="2.5"/>
+<text x="400" y="527" font-size="13">radio</text>
+<line x1="480" y1="522" x2="540" y2="522" stroke="#000" stroke-width="2.5"/>
+<text x="550" y="527" font-size="13">fil (UART, I2C, SPI…)</text>
+<line x1="720" y1="522" x2="780" y2="522" stroke="#000" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="790" y="527" font-size="13">prévu, pas encore codé</text>
+</svg>

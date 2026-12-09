@@ -22,8 +22,10 @@
 
 #include <config.h>
 
-const uint8_t NB_MUSIQUES = 5; // à ajuster (B6)
-const uint8_t AUCUNE_MUSIQUE = 0;
+const uint8_t NB_MUSIQUES = 32; // nombre de fichiers sur la carte SD (B6)
+// Les chansons sont numérotées de 0 à NB_MUSIQUES - 1 (même numérotation que
+// la télécommande). 0xFF = aucune chanson (0 est déjà « Ca m'enerve »).
+const uint8_t AUCUNE_MUSIQUE = 0xFF;
 
 // Volume en pourcentage
 const uint8_t VOLUME_MIN = 0;
@@ -31,8 +33,7 @@ const uint8_t VOLUME_MAX = 100;
 const uint8_t VOLUME_DEFAUT = 50;
 const uint8_t PAS_VOLUME = 10;
 
-extern const char *const TITRES_MUSIQUES[NB_MUSIQUES]; // 20 caractères max
-extern uint8_t musiqueActuelle; // 1 à NB_MUSIQUES, ou AUCUNE_MUSIQUE
+extern uint8_t musiqueActuelle; // 0 à NB_MUSIQUES - 1, ou AUCUNE_MUSIQUE
 extern uint8_t volumeActuel;
 extern bool musiqueEnCours;
 
@@ -41,7 +42,7 @@ void MusiqueInit();
 
 /**
  * @brief Fait jouer une piste (B3).
- * @param numero Numéro de la piste (1 à NB_MUSIQUES).
+ * @param numero Numéro de la piste (0 à NB_MUSIQUES - 1).
  */
 void JouerMusique(uint8_t numero);
 
@@ -55,13 +56,15 @@ void ArreterMusique();
 uint8_t JouerMusiqueAuHasard();
 
 /**
- * @brief Passe à la piste suivante (B7).
+ * @brief Passe à la piste suivante et la fait jouer (B7).
+ *        Après la dernière, revient à la première.
  * @return Numéro de la nouvelle piste.
  */
 uint8_t MusiqueSuivante();
 
 /**
- * @brief Revient à la piste précédente (B7).
+ * @brief Revient à la piste précédente et la fait jouer (B7).
+ *        Avant la première, va à la dernière.
  * @return Numéro de la nouvelle piste.
  */
 uint8_t MusiquePrecedente();
@@ -74,7 +77,7 @@ bool MusiqueTerminee();
 
 /**
  * @brief Donne le titre d'une piste.
- * @param numero Numéro de la piste (1 à NB_MUSIQUES).
+ * @param numero Numéro de la piste (0 à NB_MUSIQUES - 1).
  * @return Titre de la piste, ou "" si le numéro est invalide.
  */
 const char *TitreMusique(uint8_t numero);
@@ -98,7 +101,17 @@ uint8_t MonterVolume();
 uint8_t BaisserVolume();
 
 
+/** @brief Met la musique en pause (ReprendreMusique() pour continuer). */
+void PauseMusique();
+
+/** @brief Reprend la musique en pause (si rien n'a joué : une chanson au hasard). */
 void ReprendreMusique();
+
+/**
+ * @brief Envoie un volume au lecteur MP3 et le garde dans volumeActuel.
+ * @param Pourcentage Volume voulu (0 à 100, limité à 100 si plus grand).
+ */
+void ModifierVolume(uint8_t Pourcentage);
 
 /**
  * @brief Indique si une musique joue en ce moment.

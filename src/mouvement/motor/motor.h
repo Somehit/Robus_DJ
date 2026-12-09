@@ -94,8 +94,14 @@ void MotorsInit();
  * Bloque jusqu'a ce que la distance soit parcourue ou qu'un obstacle soit detecte.
  *
  * @param distanceMeters Distance a parcourir en metres (negative = reculer)
+ * @param conditionArret Fonction appelee en boucle : si elle retourne true,
+ *                       le robot s'arrete avant la fin (ex. ligneDetectee).
+ *                       nullptr = aucune condition.
+ * @param vitesseMax     Vitesse de croisiere (0 a 1), TARGET_SPEED par defaut.
+ * @return true si la distance a ete parcourue, false si conditionArret a coupe.
  */
-void moveForward(float distanceMeters);
+bool moveForward(float distanceMeters, bool (*conditionArret)() = nullptr,
+                 float vitesseMax = TARGET_SPEED);
 
 /**
  * Convertit une distance en metres vers des impulsions d'encodeur.

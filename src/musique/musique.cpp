@@ -18,6 +18,7 @@
 #include <DFRobotDFPlayerMini.h>
 
 DFRobotDFPlayerMini mp3;
+static bool lecteurDetecte = false; // false : le DFPlayer n'a pas répondu au démarrage
 
 
 // --- Variables globales (déclarées « extern » dans le .h) ---
@@ -104,26 +105,24 @@ GND ----------> GND
 
 void MusiqueInit()
 {
-    Serial.begin(115200);
-
+    // Serial (moniteur) est déjà démarré à 9600 par BoardInit() : ne pas le
+    // redémarrer à une autre vitesse, sinon le moniteur devient illisible.
     Serial1.begin(9600);
 
     delay(1000);
 
-    if(!mp3.begin(Serial1))
+    lecteurDetecte = mp3.begin(Serial1);
+    if(!lecteurDetecte)
     {
-        Serial.println("DFPlayer non detecte");
-
-        while(true)
-        {
-        }
+        // On ne bloque pas le robot : il peut encore danser sans musique.
+        Serial.println("[ERREUR] DFPlayer non detecte : pas de musique");
+        return;
     }
 
-    Serial.println("DFPlayer detecte");
+    Serial.println("[OK] DFPlayer detecte");
 
     mp3.volume(30);
 
-    mp3.play(9);  // À MODIFIER ÇA C'EST UN TEST POUR VOIR SI ÇA FONCTIONNE
 
     /*for(int i = 1; i <= 32; i++)
     {
@@ -148,7 +147,7 @@ void MusiqueInit()
 // numeroMusique = 31 -> "Watermelon Sugar"
 // -----------------------------------------------------------------------------
 
-/*void JouerMusiqueNumero(uint8_t numeroMusique)
+void JouerMusiqueNumero(uint8_t numeroMusique)
 {
     // Vérification des limites
     if(numeroMusique >= NB_MUSIQUES)
@@ -165,179 +164,44 @@ void MusiqueInit()
     );
 
     musiqueEnCours = true;
-}*/
-
-
-enum ModeRobot
-{
-    MODE_AUTOMATIQUE,
-    MODE_MANUEL,
-    MODE_TEST
-};
-
-ModeRobot modeActuel = MODE_AUTOMATIQUE;
-
-// -----------------------------------------------------------------------------
-// Communication UART avec l'ESP32.
-//
-// L'ESP32 reçoit les commandes Bluetooth provenant de la manette
-// et transmet un code numérique au Mega.
-//
-// 1000 = Play / Pause
-// 2000 = Musique suivante
-// 3000 = Musique précédente
-// 4000 = Mode manuel
-// 5000 = Mode automatique
-// 6000 = Volume +
-// 7000 = Volume -
-// -----------------------------------------------------------------------------
-
-// -----------------------------------------------------------------------------
-// Fonctionnalité des commandes envoyées par l'ESP32 de la manette
-// --------------------------------------------------------------------
-
-void LireCommandeESP32()
-{
-    if(Serial2.available())
-    {
-        int commande = Serial2.parseInt();
-
-        switch(commande)
-        {
-            case 1000:
-
-                if(musiqueEnCours)
-                {
-                    PauseMusique();
-                }
-                else
-                {
-                    ReprendreMusique();
-                }
-
-                break;
-
-            case 2000:
-
-                MusiqueSuivante();
-
-                break;
-
-            case 3000:
-
-                MusiquePrecedente();
-
-                break;
-
-            case 4000:
-
-                modeActuel = MODE_MANUEL;
-
-                break;
-
-            case 5000:
-
-                modeActuel = MODE_AUTOMATIQUE;
-
-                break;
-
-            case 6000:
-
-                ModifierVolume(volumeActuel + 1);
-
-                break;
-
-            case 7000:
-
-                ModifierVolume(volumeActuel - 1);
-
-                break;
-        }
-    }
 }
+
 
 // -----------------------------------------------------------------------------
 // Fonctionnalité des boutons
 // --------------------------------------------------------------------
-static unsigned long dernierBouton = 0;
-void ActualiserMusique()
+
+void ReglerVolume(uint8_t pourcentage)
 {
-    // Bouton suivant
-    if(digitalRead(PIN_BOUTON_SUIVANT) == LOW)
+    if(pourcentage > 100)
     {
-        if(millis() - dernierBouton > 250)
-        {
-            MusiqueSuivante();
-
-            dernierBouton = millis();
-        } // anti-rebond
+        pourcentage = 100;
     }
 
-    // Bouton précédent
-    if(digitalRead(PIN_BOUTON_PRECEDENT) == LOW)
-    {
-        if(millis() - dernierBouton > 250)
-        {
-            MusiquePrecedente();
+    int volume030 = (30 * pourcentage) / 100;
 
-            dernierBouton = millis();
-        }
+    volumeActuel = pourcentage;
 
-    }
-
-    // Bouton lecture / pause
-   if(digitalRead(PIN_BOUTON_PLAY_PAUSE) == LOW)
-    {
-    if(millis() - dernierBouton > 250)
-        {
-            if(musiqueEnCours)
-         {
-                PauseMusique();
-            }
-            else
-            {
-                JouerMusique();
-            }
-
-            dernierBouton = millis();
-        }
-    }
-    // Volume +
-    if(digitalRead(PIN_BOUTON_VOLUME_PLUS) == LOW)
-    {
-        if(millis() - dernierBouton > 250)
-        {
-            ModifierVolume(volumeActuel + 1);
-
-            dernierBouton = millis();
-        }
-
-    }
-
-    // Volume -
-    if(digitalRead(PIN_BOUTON_VOLUME_MOINS) == LOW)
-    {
-        if(millis() - dernierBouton > 250)
-        {
-            ModifierVolume(volumeActuel - 1);
-
-            dernierBouton = millis();
-        }
-    }
+    mp3.volume(volume030);
 }
+
 
 // -----------------------------------------------------------------------------
 // Fonction : Lecture d'une chanson sélectionnée
 // -----------------------------------------------------------------------------
 
-void JouerMusique()
+void JouerMusique(uint8_t numero)
 {
-    if(musiqueActuelle == AUCUNE_MUSIQUE)
+    if(numero >= NB_MUSIQUES)
     {
         return;
     }
 
-    mp3.play(PLAYLIST[musiqueActuelle].numeroDfPlayer);
+    musiqueActuelle = numero;
+
+    mp3.play(
+        PLAYLIST[numero].numeroDfPlayer
+    );
 
     musiqueEnCours = true;
 }
@@ -370,6 +234,13 @@ void PauseMusique()
 
 void ReprendreMusique()
 {
+    // Rien n'a encore joué : on lance une chanson au hasard
+    if(musiqueActuelle == AUCUNE_MUSIQUE)
+    {
+        JouerMusiqueAuHasard();
+        return;
+    }
+
     mp3.start();
 
     musiqueEnCours = true;
@@ -379,6 +250,7 @@ void ReprendreMusique()
 // Fonction : Indique si une musique joue en ce moment
 // -----------------------------------------------------------------------------
 
+static bool pisteVientDeFinir = false;
 bool MusiqueJoue()
 {
     // Quand une piste se termine, le DFPlayer envoie un message.
@@ -386,6 +258,7 @@ bool MusiqueJoue()
     if (mp3.available() && mp3.readType() == DFPlayerPlayFinished)
     {
         musiqueEnCours = false;
+        pisteVientDeFinir = true;
     }
 
     return musiqueEnCours;
@@ -400,17 +273,14 @@ uint8_t JouerMusiqueAuHasard()
     // Nombre de chansons dans PLAYLIST (se met à jour tout seul si on en ajoute)
     const uint8_t nbPistes = sizeof(PLAYLIST) / sizeof(PLAYLIST[0]);
 
-    // random(1, nbPistes + 1) donne un numéro de 1 à nbPistes
-    uint8_t numero = random(1, nbPistes + 1);
+    // random(nbPistes) donne un numéro de 0 à nbPistes - 1
+    uint8_t numero = random(nbPistes);
     while (nbPistes > 1 && numero == musiqueActuelle)
     {
-        numero = random(1, nbPistes + 1);   // même chanson que la dernière : on retire
+        numero = random(nbPistes);   // même chanson que la dernière : on retire
     }
 
-    musiqueActuelle = numero;               // 1 à nbPistes (comme dans musique.h)
-    mp3.play(PLAYLIST[numero - 1].numeroDfPlayer);   // PLAYLIST commence à l'indice 0
-    musiqueEnCours = true;
-
+    JouerMusique(numero);
     return numero;
 }
 
@@ -418,30 +288,34 @@ uint8_t JouerMusiqueAuHasard()
 // Fonction : Chanson suivante
 // -----------------------------------------------------------------------------
 
-void MusiqueSuivante()
+uint8_t MusiqueSuivante()
 {
-    musiqueActuelle++;
-
-    if(musiqueActuelle >= NB_MUSIQUES)
+    // Après la dernière (ou si rien ne jouait), on revient à la première
+    uint8_t numero = 0;
+    if(musiqueActuelle != AUCUNE_MUSIQUE && musiqueActuelle < NB_MUSIQUES - 1)
     {
-        musiqueActuelle = 0;
+        numero = musiqueActuelle + 1;
     }
+
+    JouerMusique(numero);
+    return numero;
 }
 
 // -----------------------------------------------------------------------------
 // Fonction : Chanson précédente
 // -----------------------------------------------------------------------------
 
-void MusiquePrecedente()
+uint8_t MusiquePrecedente()
 {
-    if(musiqueActuelle == 0)
+    // Avant la première (ou si rien ne jouait), on va à la dernière
+    uint8_t numero = NB_MUSIQUES - 1;
+    if(musiqueActuelle != AUCUNE_MUSIQUE && musiqueActuelle > 0)
     {
-        musiqueActuelle = NB_MUSIQUES - 1;
+        numero = musiqueActuelle - 1;
     }
-    else
-    {
-        musiqueActuelle--;
-    }
+
+    JouerMusique(numero);
+    return numero;
 }
 
 // -----------------------------------------------------------------------------
@@ -451,18 +325,14 @@ void MusiquePrecedente()
 
 void ModifierVolume(uint8_t Pourcentage)
 {
-    int volume030;
-
+    // uint8_t ne peut pas être négatif : on limite seulement le haut
     if(Pourcentage > 100)
     {
         Pourcentage = 100;
-    }else if (Pourcentage < 0)
-    {
-        Pourcentage = 0;
     }
 
-    volume030 = 0.3*Pourcentage;
-    mp3.volume(volume030);
+    volumeActuel = Pourcentage;          // pour MonterVolume / BaisserVolume
+    mp3.volume((30 * Pourcentage) / 100); // le lecteur va de 0 à 30
 }
 
 
@@ -470,14 +340,14 @@ void ModifierVolume(uint8_t Pourcentage)
 // Fonction : Retourne le titre courant affiché à l'écran LCD
 // -----------------------------------------------------------------------------
 
-const char* ObtenirTitreMusique()
+const char* TitreMusique(uint8_t numero)
 {
-    if(musiqueActuelle == AUCUNE_MUSIQUE)
+    if(numero >= NB_MUSIQUES)
     {
-        return "Aucune musique";
+        return "";
     }
 
-    return PLAYLIST[musiqueActuelle].titre;
+    return PLAYLIST[numero].titre;
 }
 
 // -----------------------------------------------------------------------------
@@ -492,31 +362,46 @@ uint8_t ObtenirNumeroPiste()
     return musiqueActuelle + 1;
 }
 
-/*
-void ControleMusique(int NumPiste){
-
-    static bool ons = false;
-    uint8_t type = mp3.readType(); //a voir si ca fonctionne
-
-    if (ons == false)
-    {
-        mp3.play(NumPiste);
-        ons = true;
-    }
 
 
-    if (type == DFPlayerPlayFinished)
-    {
-        ArreterMusique();
-        NumPiste++;
-        ons = false;
-
-    }
-
-}*/
-void ControleVolume(int volume)
+uint8_t MonterVolume()
 {
+    if(volumeActuel + PAS_VOLUME > 100)
+    {
+        volumeActuel = 100;
+    }
+    else
+    {
+        volumeActuel += PAS_VOLUME;
+    }
 
+    ReglerVolume(volumeActuel);
 
+    return volumeActuel;
+}
 
+uint8_t BaisserVolume()
+{
+    if(volumeActuel < PAS_VOLUME)
+    {
+        volumeActuel = 0;
+    }
+    else
+    {
+        volumeActuel -= PAS_VOLUME;
+    }
+
+    ReglerVolume(volumeActuel);
+
+    return volumeActuel;
+}
+
+bool MusiqueTerminee()
+{
+    MusiqueJoue(); // Met à jour musiqueEnCours et pisteVientDeFinir
+
+    bool fini = pisteVientDeFinir;
+    pisteVientDeFinir = false; // Réinitialise le drapeau
+
+    return fini;
 }

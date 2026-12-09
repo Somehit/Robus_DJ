@@ -67,9 +67,10 @@ void TraiterMessage(const Message &message)
             MonterVolume();
             break;
         case TYPE_PAUSE_PLAY:
-            if(musiqueEnCours)
-                ArreterMusique();
-            ReprendreMusique();
+            if (MusiqueJoue())
+                PauseMusique();
+            else
+                ReprendreMusique();
             break;
         case TYPE_SELECT_SONG:
             JouerMusique(message.contenu[0]);
@@ -81,8 +82,10 @@ void TraiterMessage(const Message &message)
             MusiquePrecedente();
             break;
         case TYPE_SWITCH_MODE:
-            // Bascule manuel <-> automatique
-            modeRobot = (modeRobot == MODE_MANUEL) ? MODE_AUTOMATIQUE : MODE_MANUEL;
+            // La manette envoie la position de son interrupteur (1 = manuel,
+            // 0 = automatique) : on la recopie au lieu de basculer, pour que
+            // le robot reste synchronisé même si un message se perd.
+            modeRobot = (message.contenu[0] != 0) ? MODE_MANUEL : MODE_AUTOMATIQUE;
             stopMotors();
             break;
         case TYPE_MOVEMENT:
@@ -111,5 +114,16 @@ void VerifierSecuriteMouvement()
 
 void EnvoyerEtatMusique()
 {
-    // TODO : creerMessage(TYPE_ETAT_MUSIQUE, ...) puis envoyerMessage(Serial2, ...)
+    // Dernier état envoyé (-1 = rien envoyé encore, pour envoyer au 1er appel)
+    static int16_t dernierEtatEnvoye = -1;
+
+    uint8_t etat = (uint8_t) MusiqueJoue() + 1;
+    if (etat == dernierEtatEnvoye)
+    {
+        return; // pas de changement : on n'inonde pas Serial2
+    }
+    dernierEtatEnvoye = etat;
+
+    Message message = creerMessage(TYPE_ETAT_MUSIQUE, &etat, sizeof(etat));
+    envoyerMessage(Serial2, message);
 }

@@ -19,7 +19,7 @@
 // Autres modules utilisés par les fonctions de ce fichier
 #include <mouvement/mouvement.h> // stopMotors
 #include <musique/musique.h> // ArreterMusique
-#include <lumiere-disco/lumiere-disco.h> // EteindreBouleDisco
+// #include <lumiere-disco/lumiere-disco.h> // EteindreBouleDisco (module pas encore créé)
 #include <bras-robotique/bras-robotique.h> // BrasAuRepos
 
 // --- Variables globales (déclarées « extern » dans le .h) ---

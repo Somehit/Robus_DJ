@@ -5,14 +5,6 @@
  *  @file    mouvement.cpp
  *  @brief   Chorégraphies du robot et sécurité des déplacements.
  *
-
-/**
- * ============================================================================
- *  Robot DJ — Projet de session S1 (Robus)
- * ============================================================================
- *  @file    mouvement.cpp
- *  @brief   Chorégraphies du robot et sécurité des déplacements.
- *
  *  @details Code des fonctions déclarées dans mouvement.h.
  *           Chaque fonction du .h doit être écrite ici, avec exactement la même
  *           signature. Les explications (paramètres, retour) sont dans le .h.
@@ -31,17 +23,22 @@ int solGauche = 0;
 int solCentre = 0;
 int solDroite = 0;
 
-//verifier si mode manuelle ou automatique
-void executer_mode(int bouton)
+
+// Vitesses du mode manuel (télécommande)
+constexpr float VITESSE_MANUEL = 0.40f;
+constexpr float VITESSE_MANUEL_ROTATION = 0.25f; // plus lent pour bien viser
+
+/**
+ * @brief Fait rouler les deux roues sans bloquer (mode manuel).
+ * @param gauche   Sens de la roue gauche (-1, 0 ou 1).
+ * @param droite   Sens de la roue droite (-1, 0 ou 1).
+ * @param rotation true pour tourner sur place (vitesse réduite).
+ */
+static void manualMove(int8_t gauche, int8_t droite, bool rotation)
 {
-    if (bouton1 == 0)// mode automatique //variable telecomande.h
-    {
-        Choregraphie_hasard();
-    }
-    else
-    {
-        mouvement_manuellement();
-    }
+    const float vitesse = rotation ? VITESSE_MANUEL_ROTATION : VITESSE_MANUEL;
+    MOTOR_SetSpeed(LEFT, gauche * vitesse);
+    MOTOR_SetSpeed(RIGHT, droite * vitesse);
 }
 
 void mouvement_manuellement(int direction)
@@ -163,6 +160,9 @@ bool lignecoregraphie(int dureeMs)
 {
     for (int t = 0; t < dureeMs; t += 10)
     {
+        // Les bras dansent pendant que les roues dansent
+        ActualiserBras(vitesseBras);
+
         // Écoute la manette pendant la danse
         ActualiserDecoder();
         if (arretUrgence || modeRobot != MODE_AUTOMATIQUE)
@@ -183,6 +183,7 @@ bool lignecoregraphieAvance(int dureeMs)// si coregraphie recule (11)
 {
     for (int t = 0; t < dureeMs; t += 10)
     {
+        ActualiserBras(vitesseBras);   // les bras dansent aussi pendant le moonwalk
         if (ligneDetectee())
         {
 
@@ -508,7 +509,7 @@ void Choregraphie14()// 67 : geste 6-7 avec les bras en se dandinant
 {
     for (int i = 0; i < 8; i++)
     {
-        Pose67(true);                    // 6 : bras gauche en haut
+        Pose67(true);                    // 6 : avant-bras gauche en haut
         MOTOR_SetSpeed(LEFT, -0.25f);    // pivote un peu à gauche
         MOTOR_SetSpeed(RIGHT, 0.25f);
         if (lignecoregraphie(250) == false)
@@ -517,7 +518,7 @@ void Choregraphie14()// 67 : geste 6-7 avec les bras en se dandinant
             return;
         }
 
-        Pose67(false);                   // 7 : bras droit en haut
+        Pose67(false);                   // 7 : avant-bras droit en haut
         MOTOR_SetSpeed(LEFT, 0.25f);     // pivote un peu à droite
         MOTOR_SetSpeed(RIGHT, -0.25f);
         if (lignecoregraphie(250) == false)

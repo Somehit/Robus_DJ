@@ -58,4 +58,10 @@ void TraiterMessage(const Message &message);
  */
 void VerifierSecuriteMouvement();
 
+/**
+ * @brief Envoie l'état de la musique à l'ESP32 (TYPE_ETAT_MUSIQUE), seulement
+ *        quand il change. À appeler dans loop().
+ */
+void EnvoyerEtatMusique();
+
 #endif

@@ -121,12 +121,6 @@ bool lignecoregraphie(int dureeMs);
  */
 bool lignecoregraphieAvance(int dureeMs);
 
-/**
- * @brief verifie bouton manette effectue manuelle ou automatique(choregraphie)
- *
- *
- */
-void executer_mode(int bouton);
 
 /*#
 define PIN_CAPTEUR_GAUCHE A11

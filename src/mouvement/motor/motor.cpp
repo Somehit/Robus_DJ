@@ -113,7 +113,7 @@ float metersToCounts(float distanceMeters)
     return rawEncoderCounts * currentMotorSettings.distanceCalibrationFactor;
 }
 
-void moveForward(float distanceMeters)
+bool moveForward(float distanceMeters, bool (*conditionArret)(), float vitesseMax)
 {
     // Distance negative = reculer
     const float direction = (distanceMeters < 0.0f) ? -1.0f : 1.0f;
@@ -149,11 +149,18 @@ void moveForward(float distanceMeters)
             break;
         }
 
+        // Condition d'arret externe (ex. ligne de la zone de danse)
+        if (conditionArret != nullptr && conditionArret())
+        {
+            stopMotors();
+            return false;
+        }
+
         // Vitesse permise par la rampe d'acceleration (selon le temps)
-        float accelSpeed = accelerate(elapsedTimeMs, ACCELERATION_DURATION_MS, TARGET_SPEED);
+        float accelSpeed = accelerate(elapsedTimeMs, ACCELERATION_DURATION_MS, vitesseMax);
 
         // Vitesse permise par la rampe de freinage (selon la distance)
-        float decelSpeed = TARGET_SPEED;
+        float decelSpeed = vitesseMax;
 
         if (averageDistanceCounts >= decelerationStartCounts)
         {
@@ -163,7 +170,7 @@ void moveForward(float distanceMeters)
             // Calculer le progres du freinage entre 0 et 1
             float decelProgress = distanceDecelerated / remainingDecelDistance;
 
-            decelSpeed = decelerate(decelProgress, TARGET_SPEED);
+            decelSpeed = decelerate(decelProgress, vitesseMax);
         }
 
         // Garder la plus petite des deux vitesses pour que le freinage
@@ -194,6 +201,7 @@ void moveForward(float distanceMeters)
     }
 
     stopMotors();
+    return true;
 }
 
 // Ramene chaque roue vers la cible apres l'arret. Sans ca, l'ecart entre
