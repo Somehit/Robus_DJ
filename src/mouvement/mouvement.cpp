@@ -47,15 +47,15 @@ void mouvement_manuellement(int direction)
     {
         manualMove(1, 1, false); // avance droit
     }
-    else if (direction == 2)       // tourner a gauche
+    else if (direction == 3)       // tourner a gauche
     {
         manualMove(-1, 1, true);
     }
-    else if (direction == 3)       // tourner a droite
+    else if (direction == 4)       // tourner a droite
     {
         manualMove(1, -1, true);
     }
-    else if (direction == 4)       // reculer
+    else if (direction == 2)       // reculer
     {
         manualMove(-1, -1, false);
     }
@@ -64,8 +64,6 @@ void mouvement_manuellement(int direction)
         manualMove(0, 0, false);
     }
 }
-
-
 
 // Vérifie si un capteur voit la ligne
 bool ligneDetectee()

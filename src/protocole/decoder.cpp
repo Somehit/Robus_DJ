@@ -14,6 +14,8 @@
  */
 
 #include <protocole/decoder.h>
+#include <protocole/protocole.h>
+
 
 
 // --- Variables globales ---
@@ -47,6 +49,12 @@ void ActualiserDecoder()
     // plus de message entier, le reste attend le prochain tour de loop().
     while (lireMessage(Serial2, message))
     {
+        Serial.print("Type: ");
+        Serial.print(static_cast<int>(message.type));
+
+        Serial.print(" | Valeur: ");
+        Serial.println(message.contenu[0]);
+        
         TraiterMessage(message);
     }
 
@@ -67,14 +75,17 @@ void TraiterMessage(const Message &message)
             MonterVolume();
             break;
         case TYPE_PAUSE_PLAY:
-            if (MusiqueJoue())
-                PauseMusique();
-            else
-                ReprendreMusique();
+            (message.contenu[0]) == 1 ? 
+                PauseMusique() : ReprendreMusique();
             break;
         case TYPE_SELECT_SONG:
-            JouerMusique(message.contenu[0]);
+        {
+            // Accolades obligatoires : une variable déclarée dans un case
+            // sans bloc fait sauter les case suivants (bogue -fpermissive).
+            uint8_t chanson = message.contenu[0] - 1;
+            JouerMusique(chanson);
             break;
+        }
         case TYPE_NEXT_SONG:
             MusiqueSuivante();
             break;
@@ -89,12 +100,11 @@ void TraiterMessage(const Message &message)
             stopMotors();
             break;
         case TYPE_MOVEMENT:
-            // Ignoré en automatique : ce sont les danses qui pilotent les moteurs
-            if (modeRobot == MODE_MANUEL)
-            {
-                mouvement_manuellement(message.contenu[0]);
-                dernierMessageMouvement = millis();
-            }
+            Serial.print("-> mouvement_manuellement(");
+            Serial.print(message.contenu[0]);
+            Serial.println(")");
+            mouvement_manuellement((int) message.contenu[0]);
+            dernierMessageMouvement = millis();
             break;
         case TYPE_STOP_URGENCE:
             arretUrgence = true;

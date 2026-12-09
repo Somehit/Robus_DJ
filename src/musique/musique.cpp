@@ -173,15 +173,15 @@ void JouerMusiqueNumero(uint8_t numeroMusique)
 
 void ReglerVolume(uint8_t pourcentage)
 {
-    if(pourcentage > 100)
-    {
-        pourcentage = 100;
-    }
+    uint8_t pourcAjustee = (pourcentage > 100) ? 100 : pourcentage;
 
-    int volume030 = (30 * pourcentage) / 100;
+    float ratioPerceptuel = sqrt(pourcAjustee / 100.0f);
+    int volume030 = static_cast<int>(round(30.0f * ratioPerceptuel));
 
-    volumeActuel = pourcentage;
+    if (volume030 < 0) volume030 = 0;
+    if (volume030 > 30) volume030 = 30;
 
+    volumeActuel = pourcAjustee;
     mp3.volume(volume030);
 }
 
