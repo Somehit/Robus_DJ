@@ -17,6 +17,7 @@
 #include <bras-robotique/bras-robotique.h>   // ActualiserBras
 
 MotorSettings currentMotorSettings;
+float facteurVitesseRoues = FACTEUR_VITESSE_ROUES;
 
 void MotorsInit()
 {

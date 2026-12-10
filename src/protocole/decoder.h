@@ -37,6 +37,10 @@ enum ModeRobot : uint8_t { MODE_MANUEL, MODE_AUTOMATIQUE };
 extern ModeRobot modeRobot;
 extern bool arretUrgence;
 
+// Mis à true quand la manette envoie "pause" : la chorégraphie en cours
+// s'arrête. Remis à false par loop() avant chaque nouvelle chorégraphie.
+extern bool interrompreChoregraphie;
+
 /** @brief Démarre la liaison série avec l'ESP32 (à appeler après BoardInit()). */
 void DecoderInit();
 

@@ -15,14 +15,14 @@
 
 #include <protocole/decoder.h>
 #include <protocole/protocole.h>
-
-
+#include <bras-robotique/bras-robotique.h>
 
 // --- Variables globales ---
 
 unsigned long dernierMessageMouvement = 0; // en millisecondes
-ModeRobot modeRobot = MODE_AUTOMATIQUE;
+ModeRobot modeRobot = MODE_MANUEL;
 bool arretUrgence = false;
+bool interrompreChoregraphie = false;
 
 // LibRobus réserve Serial2 au Bluetooth : dès qu'un octet arrive, elle appelle
 // serialEvent2() -> BT_func, qui vaut NULL par défaut (le Mega redémarrerait).
@@ -75,8 +75,15 @@ void TraiterMessage(const Message &message)
             MonterVolume();
             break;
         case TYPE_PAUSE_PLAY:
-            (message.contenu[0]) == 1 ? 
-                PauseMusique() : ReprendreMusique();
+            if (message.contenu[0] == 1)
+            {
+                PauseMusique();
+                interrompreChoregraphie = true; // la danse en cours s'arrête
+            }
+            else
+            {
+                ReprendreMusique();
+            }
             break;
         case TYPE_SELECT_SONG:
         {
@@ -110,6 +117,9 @@ void TraiterMessage(const Message &message)
             arretUrgence = true;
             stopMotors();
             break;
+        case TYPE_START_67:
+            Serial.print("-> start 67");
+            Spam67(DUREE_SPAM_67_MS);
         default:
         // Type inconnu : on ignore le message
             break;

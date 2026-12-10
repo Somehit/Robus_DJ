@@ -21,7 +21,7 @@ TYPE_MOVEMENT = 9,
 TYPE_MOVEMENT_MODE = 10,
 TYPE_STOP_URGENCE = 11,
 TYPE_ETAT_MUSIQUE = 12,
-TYPE_SLOT_1 = 13, // on ajoute en plus au cas ou
+TYPE_START_67 = 13,
 TYPE_SLOT_2 = 14,
 TYPE_SLOT_3 = 15,
 };
@@ -42,7 +42,5 @@ bool    messageValide(const Message &message);
 Message creerMessage(uint8_t type, const uint8_t *donnees, uint8_t taille);
 void    envoyerMessage(Stream &port, const Message &message);
 bool    lireMessage(Stream &port, Message &sortie);
-
-
 
 #endif

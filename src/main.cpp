@@ -32,6 +32,13 @@ void loop()
         return;
     }
 
+    // Hors danse automatique : vitesses de base (le hasard ne sert qu'aux chorégraphies)
+    if (modeRobot != MODE_AUTOMATIQUE || !MusiqueJoue())
+    {
+        vitesseBras = VITESSE_NORMALE;
+        facteurVitesseRoues = FACTEUR_VITESSE_ROUES;
+    }
+
     ActualiserBras(vitesseBras); // les bras avancent à chaque tour de loop()
 
     // Bumper arrière : spam de 6-7 pendant 1 minute (non interruptible)
@@ -39,8 +46,7 @@ void loop()
     bool bumperArriere = ROBUS_IsBumper(REAR);
     if (bumperArriere && !bumperArriereAvant)   // seulement au moment de l'appui
     {
-        stopMotors();
-        Spam67(DUREE_SPAM_67_MS);
+        setup();
     }
     bumperArriereAvant = bumperArriere;
 
@@ -54,7 +60,15 @@ void loop()
         {
             DemarrerDanseBrasAuHasard();
         }
+        interrompreChoregraphie = false; // une ancienne pause ne coupe pas la nouvelle danse
         Choregraphie_hasard();
+
+        // Pause reçue de la manette pendant la danse : tout s'arrête
+        if (interrompreChoregraphie)
+        {
+            stopMotors();
+            ArreterDanseBras();
+        }
     }
 
 
@@ -64,3 +78,21 @@ void loop()
     }
 
 }
+
+// void loop() {
+//     // Test du suiveur de ligne : affiche les 3 capteurs dans le moniteur série
+//     int gauche = analogRead(PIN_CAPTEUR_GAUCHE);
+//     int centre = analogRead(PIN_CAPTEUR_CENTRE);
+//     int droite = analogRead(PIN_CAPTEUR_DROITE);
+
+//     Serial.print("Gauche: ");
+//     Serial.print(gauche);
+//     Serial.print(" | Centre: ");
+//     Serial.print(centre);
+//     Serial.print(" | Droite: ");
+//     Serial.print(droite);
+//     Serial.print(" | Ligne: ");
+//     Serial.println(ligneDetectee() ? "OUI" : "non");
+
+//     delay(200); // 5 lectures par seconde, assez lent pour lire
+// }

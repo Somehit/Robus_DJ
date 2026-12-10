@@ -39,9 +39,16 @@ constexpr uint8_t ID_PIN = 28;
 
 constexpr unsigned long ACCELERATION_DURATION_MS = 1000;
 constexpr float DECELERATION_START_RATIO = 0.50f;
-constexpr float TARGET_SPEED = 0.60f;
-constexpr float MIN_SPEED = 0.15f;
-constexpr float BACKWARD_SPEED = 0.25f;
+// Facteur global appliqué à toutes les vitesses des roues
+// (0.5 = 2x plus lent, 1.0 = vitesses d'origine)
+constexpr float FACTEUR_VITESSE_ROUES = 0.5f;
+
+// Facteur réellement appliqué par SetVitesseRoue() (base ± hasard en mode auto)
+extern float facteurVitesseRoues;
+
+constexpr float TARGET_SPEED = 0.60f * FACTEUR_VITESSE_ROUES;
+constexpr float MIN_SPEED = 0.15f; // plancher anti-calage : pas réduit
+constexpr float BACKWARD_SPEED = 0.25f * FACTEUR_VITESSE_ROUES;
 
 constexpr unsigned long PID_INTERVAL_MS = 5;
 constexpr uint16_t ENCODER_COUNTS_PER_REVOLUTION = 3200;
@@ -49,7 +56,7 @@ constexpr float WHEEL_CIRCUMFERENCE_CM = 23.876104f;
 
 constexpr unsigned long ROTATION_ACCELERATION_DURATION_MS = 600;
 constexpr float ROTATION_DECELERATION_START_RATIO = 0.50f;
-constexpr float ROTATION_SPEED = 0.60f;
+constexpr float ROTATION_SPEED = 0.60f * FACTEUR_VITESSE_ROUES;
 
 // Fin de rotation: chaque roue est ramenee vers sa propre cible
 constexpr unsigned long ROTATION_SETTLE_MS = 100;
@@ -88,6 +95,15 @@ extern MotorSettings currentMotorSettings;
  * reglages (A ou B) selon la broche d'identification du robot.
  */
 void MotorsInit();
+
+/**
+ * Comme MOTOR_SetSpeed, mais applique facteurVitesseRoues.
+ * À utiliser pour les vitesses "en dur" des chorégraphies.
+ */
+inline void SetVitesseRoue(uint8_t roue, float vitesse)
+{
+    MOTOR_SetSpeed(roue, vitesse * facteurVitesseRoues);
+}
 
 /**
  * Avance en ligne droite avec acceleration, correction PID et deceleration.
