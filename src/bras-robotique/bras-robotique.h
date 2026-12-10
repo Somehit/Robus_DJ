@@ -67,7 +67,7 @@ const bool COTE_DROIT_INVERSE = true;
 // ---------------------------------------------------------------------------
 
 const unsigned long DELAI_PAR_DEGRE_MS = 5;  // à la vitesse 1.0
-const float VITESSE_NORMALE = 0.8f;          // 2.0 = 2x plus vite, 0.5 = 2x plus lent
+const float VITESSE_NORMALE = 1.0f;          // 2.0 = 2x plus vite, 0.5 = 2x plus lent
 
 const uint8_t NB_MOUVEMENTS_BRAS = 6;
 const uint8_t DANSE_BRAS_LEVES = 1;  // A4 : bras levés, coudes qui battent

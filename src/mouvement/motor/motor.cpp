@@ -14,6 +14,7 @@
  */
 
 #include <mouvement/motor/motor.h>
+#include <bras-robotique/bras-robotique.h>   // ActualiserBras
 
 MotorSettings currentMotorSettings;
 
@@ -133,6 +134,7 @@ bool moveForward(float distanceMeters, bool (*conditionArret)(), float vitesseMa
 
     while (true)
     {
+        ActualiserBras(vitesseBras);  // les bras dansent pendant que les roues roulent
         unsigned long currentTimeMs = millis();
         unsigned long elapsedTimeMs = currentTimeMs - startTimeMs;
 
@@ -217,6 +219,7 @@ void finishRotation(RotationDirection direction, int32_t targetCounts)
 
     while (millis() - startTimeMs < ROTATION_CORRECTION_TIMEOUT_MS)
     {
+        ActualiserBras(vitesseBras);
         // Erreur de chaque roue: positive si elle n'a pas assez tourne
         int32_t leftError = targetCounts - leftSign * ENCODER_Read(LEFT);
         int32_t rightError = targetCounts - rightSign * ENCODER_Read(RIGHT);
@@ -274,6 +277,7 @@ void rotateCounts(RotationDirection direction, int32_t targetCounts)
 
     while (true)
     {
+        ActualiserBras(vitesseBras);  // les bras dansent pendant que les roues roulent
         unsigned long currentTimeMs = millis();
         unsigned long elapsedTimeMs = currentTimeMs - startTimeMs;
 

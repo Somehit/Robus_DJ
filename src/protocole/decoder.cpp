@@ -21,7 +21,7 @@
 // --- Variables globales ---
 
 unsigned long dernierMessageMouvement = 0; // en millisecondes
-ModeRobot modeRobot = MODE_MANUEL;
+ModeRobot modeRobot = MODE_AUTOMATIQUE;
 bool arretUrgence = false;
 
 // LibRobus réserve Serial2 au Bluetooth : dès qu'un octet arrive, elle appelle

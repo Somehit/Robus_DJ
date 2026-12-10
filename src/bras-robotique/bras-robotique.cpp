@@ -76,6 +76,7 @@ uint8_t AngleServo(ServoBras servo, uint8_t anglePose){
 
 void BrasInit(float facteurVitesse){
     pca9685.begin();
+    Wire.setWireTimeout(3000, true);  // un fil I2C qui lâche ne fige plus tout le robot
     pca9685.setPWMFreq(FREQUENCE_SERVO_HZ);
     delay(10);
 

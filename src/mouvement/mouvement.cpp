@@ -82,6 +82,7 @@ void avancerVersCentre(int dureeMs)
 {
     for (int t = 0; t < dureeMs; t += 10)
     {
+        ActualiserBras(vitesseBras);
         if (ligneDetectee())
         {
             stopMotors();
@@ -303,6 +304,7 @@ void Choregraphie5()//dvd
 
         MOTOR_SetSpeed(LEFT, 0.4f);
         MOTOR_SetSpeed(RIGHT, 0.4f);
+        ActualiserBras(vitesseBras);
         delay(10);
     }
     stopMotors();

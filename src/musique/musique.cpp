@@ -109,9 +109,17 @@ void MusiqueInit()
     // redémarrer à une autre vitesse, sinon le moniteur devient illisible.
     Serial1.begin(9600);
 
+    // Après une mise sous tension, le DFPlayer met 1,5 à 3 s à démarrer :
+    // on réessaie pendant DELAI_DEMARRAGE_DFPLAYER_MS au lieu d'un seul essai.
+    const unsigned long DELAI_DEMARRAGE_DFPLAYER_MS = 4000;
+    unsigned long debut = millis();
     delay(1000);
-
     lecteurDetecte = mp3.begin(Serial1);
+    while (!lecteurDetecte && millis() - debut < DELAI_DEMARRAGE_DFPLAYER_MS)
+    {
+        delay(500);
+        lecteurDetecte = mp3.begin(Serial1);
+    }
     if(!lecteurDetecte)
     {
         // On ne bloque pas le robot : il peut encore danser sans musique.
@@ -163,7 +171,7 @@ void JouerMusiqueNumero(uint8_t numeroMusique)
         PLAYLIST[numeroMusique].numeroDfPlayer
     );
 
-    musiqueEnCours = true;
+    musiqueEnCours = lecteurDetecte;  // sans DFPlayer, aucune musique ne joue
 }
 
 
@@ -203,7 +211,7 @@ void JouerMusique(uint8_t numero)
         PLAYLIST[numero].numeroDfPlayer
     );
 
-    musiqueEnCours = true;
+    musiqueEnCours = lecteurDetecte;  // sans DFPlayer, aucune musique ne joue
 }
 
 // -----------------------------------------------------------------------------
@@ -243,7 +251,7 @@ void ReprendreMusique()
 
     mp3.start();
 
-    musiqueEnCours = true;
+    musiqueEnCours = lecteurDetecte;  // sans DFPlayer, aucune musique ne joue
 }
 
 // -----------------------------------------------------------------------------

@@ -57,8 +57,10 @@ void loop()
         Choregraphie_hasard();
     }
 
+
     if(ClapDetecte() && !MusiqueJoue()){
         JouerMusiqueAuHasard();
         DemarrerDanseBrasAuHasard(); // les bras dansent pendant que loop() tourne
     }
+
 }
