@@ -6,7 +6,6 @@
 #include <mouvement/mouvement.h>
 #include <protocole/decoder.h>
 
-
 void setup()
 {
     BoardInit();
@@ -71,28 +70,9 @@ void loop()
         }
     }
 
-
     if(ClapDetecte() && !MusiqueJoue()){
         JouerMusiqueAuHasard();
         DemarrerDanseBrasAuHasard(); // les bras dansent pendant que loop() tourne
     }
-
 }
 
-// void loop() {
-//     // Test du suiveur de ligne : affiche les 3 capteurs dans le moniteur série
-//     int gauche = analogRead(PIN_CAPTEUR_GAUCHE);
-//     int centre = analogRead(PIN_CAPTEUR_CENTRE);
-//     int droite = analogRead(PIN_CAPTEUR_DROITE);
-
-//     Serial.print("Gauche: ");
-//     Serial.print(gauche);
-//     Serial.print(" | Centre: ");
-//     Serial.print(centre);
-//     Serial.print(" | Droite: ");
-//     Serial.print(droite);
-//     Serial.print(" | Ligne: ");
-//     Serial.println(ligneDetectee() ? "OUI" : "non");
-
-//     delay(200); // 5 lectures par seconde, assez lent pour lire
-// }
