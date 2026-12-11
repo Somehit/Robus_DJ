@@ -41,7 +41,7 @@ constexpr unsigned long ACCELERATION_DURATION_MS = 1000;
 constexpr float DECELERATION_START_RATIO = 0.50f;
 // Facteur global appliqué à toutes les vitesses des roues
 // (0.5 = 2x plus lent, 1.0 = vitesses d'origine)
-constexpr float FACTEUR_VITESSE_ROUES = 0.5f;
+constexpr float FACTEUR_VITESSE_ROUES = 0.8f;
 
 // Facteur réellement appliqué par SetVitesseRoue() (base ± hasard en mode auto)
 extern float facteurVitesseRoues;

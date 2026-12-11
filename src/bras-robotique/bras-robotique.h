@@ -86,9 +86,9 @@ const uint8_t ANGLE_67_EPAULE = 0;
 const uint8_t ANGLE_67_COUDE_HAUT = 102;
 const uint8_t ANGLE_67_COUDE_BAS = 83;
 const uint8_t ANGLE_67_COUDE_BAS_DROIT = ANGLE_67_COUDE_BAS;
-const unsigned long DELAI_67_MS = 150;          // durée d'un geste du 6-7
+const unsigned long DELAI_67_MS = 150;          // durée d'un geste du 6-7  
 const unsigned long DUREE_DANSE_67_MS = 10000;  // 6-7 dans les chorégraphies
-const unsigned long DUREE_SPAM_67_MS = 60000;   // 6-7 du pare-chocs arrière
+const unsigned long DUREE_SPAM_67_MS = 10000;   // 6-7 du pare-chocs arrière
 
 /** @brief Servos des bras (index des tableaux). */
 enum ServoBras : uint8_t

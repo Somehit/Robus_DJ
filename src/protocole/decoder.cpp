@@ -118,6 +118,7 @@ void TraiterMessage(const Message &message)
             stopMotors();
             break;
         case TYPE_START_67:
+            stopMotors();
             Serial.print("-> start 67");
             Spam67(DUREE_SPAM_67_MS);
         default:
